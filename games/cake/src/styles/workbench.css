@@ -5,8 +5,8 @@
 .stage-heading > span { font-size: 1.25rem; }
 .game-header h1 { margin: 8px 0 0; font-size: clamp(1.65rem, 3.4vw, 3rem); line-height: 1.3; }
 .game-logo { position: absolute; left: 24px; top: 22px; display: grid; place-items: center; width: 86px; height: 86px; border-radius: 50%; background: #fffaf5; color: #b94d2d; font-weight: 900; }
-/* ロゴはホームへのリンク（#49）。見た目は今までどおり */
-.game-logo { text-decoration: none; }
+/* The play-screen logo returns to the cake title. */
+.game-logo { border: 0; padding: 0; font: inherit; font-weight: 900; cursor: pointer; }
 .sound-toggle { top: 24px; right: 32px; border-color: #864b19; color: #593600; box-shadow: none; }
 .workbench-navigation { max-width: 1480px; margin: auto auto 20px; display: flex; justify-content: space-between; gap: 12px; align-items: start; }
 .workbench-navigation .help-menu { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -227,25 +227,29 @@ body, #root {
 
 /* Shared press feedback across play, menus, dialogs and title screens. */
 #root button,
+#root a.button,
 #root summary {
   transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 @media (hover: hover) {
   #root button:not(:disabled):not([aria-disabled="true"]):hover,
+  #root a.button:hover,
   #root summary:hover {
     transform: translateY(2px) scale(.98);
     box-shadow: inset 0 3px 6px rgba(77, 43, 12, .24);
   }
 }
 #root button:not(:disabled):not([aria-disabled="true"]):active,
+#root a.button:active,
 #root summary:active {
   transform: translateY(3px) scale(.96);
   box-shadow: inset 0 4px 8px rgba(77, 43, 12, .3);
 }
 @media (prefers-reduced-motion: reduce) {
-  #root button, #root summary { transition: none; }
+  #root button, #root a.button, #root summary { transition: none; }
   #root button:not(:disabled):not([aria-disabled="true"]):hover,
   #root button:not(:disabled):not([aria-disabled="true"]):active,
+  #root a.button:hover, #root a.button:active,
   #root summary:hover, #root summary:active { transform: none; }
 }
 
@@ -293,8 +297,7 @@ body, #root {
   .order-bubble__message-text { font-size: 1.6rem; }
   .order-area .customer-queue { flex-basis: 144px; }
   .order-area .customer-queue__item.is-active .customer-queue__avatar { width: 144px; height: 144px; }
-  .cake-board__surface { width: min(100%, 460px); }
-  .play-area:has(.cake-selector) .cake-board__surface { width: min(100%, 400px); }
+  .cake-board__surface { width: min(100%, 440px); }
   .flow-panel--stage-select { width: min(100%, 1080px); }
   .cake-board__notice { max-width: 800px; font-size: 1rem; }
   .cake-option { max-width: 310px; }
@@ -457,7 +460,7 @@ body, #root {
 
 /* Eight stages must fit without scaling the menu outside the design viewport. */
 .flow-panel--stage-select { transform: none; max-height: calc(100vh - 80px); overflow-y: auto; }
-.admin-indicator { left: 144px; }
+.admin-indicator--page { position: absolute; top: 20px; left: 144px; }
 
 /* Animate the frame, not its geometry: the drop boundary stays stable. */
 .tray.tray--drop-ready {
@@ -473,3 +476,24 @@ body, #root {
 @media (prefers-reduced-motion: reduce) {
   .tray.tray--drop-ready { animation: none; outline-offset: 4px; }
 }
+
+/* Keep the board rows stable whether a cake choice is needed or not. */
+.cake-selector-slot { min-height: 88px; }
+.play-area { grid-template-rows: auto 88px auto auto; align-content: start; }
+.game-return-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.game-return-links a.button, .platform-return { text-decoration: none; text-align: center; }
+
+.platform-return { display: inline-block; margin-top: 16px; }
+
+.game-header__destination {
+  position: absolute; left: 130px; top: 30px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.game-header__platform {
+  display: inline-flex; align-items: center; min-height: 44px;
+  background: #925400; color: white; text-decoration: none;
+  font-size: 1rem; border-radius: 8px;
+}
+.game-header__destination .admin-indicator { padding: 4px 10px; font-size: 16px; white-space: nowrap; }
+.game-logo:hover { transform: translateY(2px); box-shadow: inset 0 3px 6px #59360040; }
+.game-logo:focus-visible { outline: 3px solid #593600; outline-offset: 3px; }

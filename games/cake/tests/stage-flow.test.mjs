@@ -154,6 +154,18 @@ test('総合ステージで全6課題を続けて販売し、注文と配置が�
         h.act(()=>h.find('CakeBoard').onCutCake(12,cuts))
         const selected=h.find('CakeBoard').pieces.filter(p=>cells[Math.floor((p.startAngle+0.01)%360/30)])
         for(const p of selected) h.act(()=>h.find('CakeBoard').onMovePieceToTray(p))
+      } else if(order.pieceSizeRule) {
+        const units=order.target.numerator/order.target.denominator*12
+        const sizes=order.pieceSizeRule==='equal' ? [units/3,units/3,units/3]
+          : order.pieceSizeRule==='double' ? [units/3,units*2/3]
+          : order.pieceSizeRule==='triple' ? [units/4,units*3/4]
+          : order.pieceSizeRule==='difference-twelfth' ? [(units-1)/2,(units+1)/2]
+          : order.pieceSizeRule==='pair-double' ? [units/4,units/4,units/2] : [1,2,units-3]
+        let angle=0
+        const cuts=[0,...sizes.map(n=>angle+=n*30)]
+        h.act(()=>h.find('CakeBoard').onCutCake(12,cuts))
+        const pieces=h.find('CakeBoard').pieces.filter(p=>p.endAngle<=angle)
+        for(const p of pieces) h.act(()=>h.find('CakeBoard').onMovePieceToTray(p))
       } else cutAndMove(h,order.target.numerator/order.target.denominator*360)
     }
     h.act(()=>h.serve().onClick())

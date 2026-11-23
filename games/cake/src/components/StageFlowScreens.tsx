@@ -35,7 +35,7 @@ export function TitleScreen({ onStart }: TitleScreenProps) {
     <main className="flow-screen flow-screen--title">
       <section className="flow-panel flow-panel--title" aria-labelledby="game-title">
         <p className="flow-panel__eyebrow"><FuriganaText text="ケーキを切って、ぴったり販売" /></p>
-        <h1 id="game-title"><a className="home-link" href={PLATFORM_URL} target="_top" title="ホームにもどる"><FuriganaText text="分ケーキ" /></a></h1>
+        <h1 id="game-title"><FuriganaText text="分ケーキ" /></h1>
         <p><FuriganaText text="お客さんの注文どおりに、ケーキを分けよう。" /></p>
         <figure className="flow-panel__title-cake" aria-label="切り分けたショートケーキ">
           <svg viewBox="0 0 260 240" role="img" aria-hidden="true">
@@ -62,6 +62,7 @@ export function TitleScreen({ onStart }: TitleScreenProps) {
         <button type="button" className="button button--primary flow-panel__start" onClick={onStart}>
           <FuriganaText text="はじめる" />
         </button>
+        <a className="button button--secondary platform-return" href={PLATFORM_URL} target="_top"><FuriganaText text="ゲーム一覧へ" /></a>
       </section>
     </main>
   )
@@ -82,9 +83,10 @@ export function StageSelectScreen({
             <p className="flow-panel__eyebrow">チャプター 1</p>
             <h1 id="stage-select-title"><FuriganaText text="ステージを選ぶ" /></h1>
           </div>
-          <button type="button" className="button button--secondary" onClick={onBackToTitle}>
-            タイトルへ
-          </button>
+          <nav className="game-return-links" aria-label="戻るメニュー">
+            <button type="button" className="button button--secondary" onClick={onBackToTitle}>ケーキのタイトルへ</button>
+            <a className="button button--secondary" href={PLATFORM_URL} target="_top"><FuriganaText text="ゲーム一覧へ" /></a>
+          </nav>
         </div>
         <div className="stage-select-grid">
           {stages.map((stage, index) => {

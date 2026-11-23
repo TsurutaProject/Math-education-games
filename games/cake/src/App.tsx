@@ -1,3 +1,4 @@
+import { pieceSizeInstruction } from './utils/pieceSizeRule'
 import { canDropOnTray } from './utils/trayDrop'
 import { drawMasterOrder } from './data/masterOrders'
 import { getUnlockedStageIndex, stageOrderVersion } from './utils/stageProgress'
@@ -661,7 +662,7 @@ function App() {
     if (candidates.some(order => order.items) && candidates.some(order => order.toppingRequest) && guidedTutorialStep === null) {
       return drawMasterOrder(candidates, seenStageOrders.current, args[4])
     }
-    if (candidates.every(order => order.toppingRequest) && guidedTutorialStep === null) {
+    if (candidates.every(order => order.toppingRequest || order.pieceSizeRule) && guidedTutorialStep === null) {
       return drawToppingOrder(candidates.map(order => order.id), seenStageOrders.current)
     }
     return selectNextOrderId(...args)
@@ -1037,18 +1038,18 @@ function App() {
       return
     }
 
-    const { quantityCorrect, cakeCorrect, toppingCorrect } = evaluation
+    const { quantityCorrect, cakeCorrect, toppingCorrect, pieceSizeCorrect } = evaluation
     getResearch().action(allowRecipeMismatch ? 'recipe_mismatch_confirm' : 'submit', {
       cakeKind: activeCake.id, target: activeOrder.target, total,
       pieces: selectedPieces.map(p => ({ cakeKind: p.cakeKind ?? activeCakeId, fraction: p.fraction, cutToppingIds: p.cutToppingIds, toppings: p.toppings })),
-      quantityCorrect, cakeCorrect, toppingCorrect, items: activeOrder.items, toppingRequest: activeOrder.toppingRequest,
+      quantityCorrect, cakeCorrect, toppingCorrect, pieceSizeCorrect, pieceSizeRule: activeOrder.pieceSizeRule, items: activeOrder.items, toppingRequest: activeOrder.toppingRequest,
       recipeRequired: activeOrder.recipePieces !== undefined,
       recipeMatched: activeOrder.recipePieces === undefined ? null : matchesRecipe(selectedPieces, activeOrder.recipePieces),
       pieceCountMatched: activeOrder.perfectPieceCount === undefined ? null : selectedPieces.length === activeOrder.perfectPieceCount,
       comboBefore: combo,
     })
-    if (guidedTutorialStep === null && combo > 0 && (!cakeCorrect || (selectedPieces.length > 0 && (!quantityCorrect || !toppingCorrect)))) {
-      getResearch().event('combo_broken', { comboBefore: combo, reason: !cakeCorrect ? 'wrong_cake' : !toppingCorrect ? 'wrong_toppings' : 'wrong_quantity' })
+    if (guidedTutorialStep === null && combo > 0 && (!cakeCorrect || (selectedPieces.length > 0 && (!quantityCorrect || !toppingCorrect || !pieceSizeCorrect)))) {
+      getResearch().event('combo_broken', { comboBefore: combo, reason: !cakeCorrect ? 'wrong_cake' : !toppingCorrect ? 'wrong_toppings' : !quantityCorrect ? 'wrong_quantity' : 'wrong_piece_sizes' })
     }
 
     if (!cakeCorrect) {
@@ -1084,6 +1085,15 @@ function App() {
       playSound('failure')
       setCombo(0)
       setResult({ kind: 'try-again', title: 'ケーキを確認してね', detail: 'ケーキごとに、注文と同じ量にしよう。' })
+      return
+    }
+    if (quantityCorrect && !pieceSizeCorrect) {
+      playSound('failure')
+      setCombo(0)
+      const countWrong = selectedPieces.length !== activeOrder.perfectPieceCount
+      setResult({ kind: 'try-again', title: '量はぴったり！', detail: countWrong
+        ? `今は${selectedPieces.length}ピースだよ。${pieceSizeInstruction(activeOrder)}`
+        : `ピースの大きさを確認してね。${pieceSizeInstruction(activeOrder)}` })
       return
     }
     if (quantityCorrect) {
@@ -1236,7 +1246,7 @@ function App() {
         showTrophyToasts(newlyUnlockedTrophies)
       }
 
-      getResearch().sold({ combo: nextCombo, recipeMatched, pieceCountMatched, earnedMoney, recipeRequired: activeOrder.recipePieces !== undefined, pieces: selectedPieces.map(p => p.fraction), toppingCorrect, cakeItems: selectedPieces.map(p => ({ cakeKind: p.cakeKind, fraction: p.fraction, toppings: p.toppings })), stageServes: nextStageServedCount })
+      getResearch().sold({ pieceSizeRule: activeOrder.pieceSizeRule, pieceSizeCorrect, combo: nextCombo, recipeMatched, pieceCountMatched, earnedMoney, recipeRequired: activeOrder.recipePieces !== undefined, pieces: selectedPieces.map(p => p.fraction), toppingCorrect, cakeItems: selectedPieces.map(p => ({ cakeKind: p.cakeKind, fraction: p.fraction, toppings: p.toppings })), stageServes: nextStageServedCount })
       setCombo(nextCombo)
       setBestCombo((currentBestCombo) => Math.max(currentBestCombo, nextCombo))
       setMoney((currentMoney) => currentMoney + earnedMoney)
@@ -1333,6 +1343,11 @@ function App() {
     setScreen('stageSelect')
   }
 
+  const showTitle = (): void => {
+    showStageSelect()
+    setScreen('title')
+  }
+
   const continuePlayingStage = (): void => {
     getResearch().enter(activeStage, stageServedCount, true, false)
     setStageResultSummary(null)
@@ -1354,7 +1369,7 @@ function App() {
 
   const soundControl = (
     <>
-      {isAdminMode ? <div className="admin-indicator">ADMIN · ログ OFF</div> : <LogExport open={logExportOpen} onChange={setLogExportOpen} />}
+      {isAdminMode ? (screen !== 'playing' && screen !== 'stageResult' ? <div className="admin-indicator admin-indicator--page">ADMIN · ログ OFF</div> : null) : <LogExport open={logExportOpen} onChange={setLogExportOpen} />}
       <audio ref={bgmAudioRef} src={audioAssets.cakeBgm} loop preload="auto" />
       <button
         type="button"
@@ -1417,7 +1432,11 @@ function App() {
       {soundControl}
       <main className={mainClassName}>
       <header className="game-header">
-        <a className="game-logo" href={PLATFORM_URL} target="_top" title="ホームにもどる"><FuriganaText text="分ケーキ" /></a>
+        <button type="button" className="game-logo" onClick={showTitle} aria-label="ケーキゲームのタイトルへ"><FuriganaText text="分ケーキ" /></button>
+        <div className="game-header__destination">
+          <a className="button game-header__platform" href={PLATFORM_URL} target="_top"><FuriganaText text="ゲーム一覧へ" /></a>
+          {isAdminMode && <div className="admin-indicator">ADMIN · ログ OFF</div>}
+        </div>
         <div className="stage-heading"><span>ステージ {activeStageIndex + 1}</span>
           <h1><FuriganaText text={activeStage.title} /></h1>
         </div>
@@ -1435,6 +1454,7 @@ function App() {
           <div className="workbench-heading"><h2 className="asset-label board-label"><span className="badge-text" aria-label="まな板">まな<span className="badge-ruby">板<span className="badge-reading" aria-hidden="true">いた</span></span></span></h2>
             <button type="button" data-se="none" className="button reset-cake" onClick={clearTray} title="トレーと切り方をリセットします">↻ <FuriganaText text="切り直す" /></button>
           </div>
+          <div className="cake-selector-slot">
           {showCakeSelector ? <CakeSelector
             cakes={visibleCakes}
             activeCakeId={activeCake.id}
@@ -1443,6 +1463,7 @@ function App() {
             onSelectCake={handleSelectCake}
             onBuyCake={handleBuyCake}
           /> : null}
+          </div>
           <CakeBoard
             key={`${activeOrder.id}-${activeCake.id}-${toppingLayoutIndex}`}
             pieces={boardPieces}

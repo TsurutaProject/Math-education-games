@@ -72,7 +72,7 @@ export const stages: Stage[] = [
   {
     id: 'random-piece-count-challenge',
     title: 'ランダムピース数チャレンジ',
-    description: '注文ごとに違うピース数で、最高評価を目指そう。',
+    description: 'ピースの数と大きさの条件に合わせて分けよう。',
     goal: 'お客さん6人に販売する',
     targetServes: 6,
     requiredUnlockedCakeId: 'chocolate',
@@ -83,6 +83,11 @@ export const stages: Stage[] = [
       'random-piece-count-quarter',
       'chocolate-random-piece-count-half',
       'chocolate-random-piece-count-third',
+      'random-piece-count-five-sixths-different',
+      'random-piece-count-two-thirds-triple',
+      'random-piece-count-seven-twelfths-difference',
+      'random-piece-count-two-thirds-pair-double',
+
       'chocolate-random-piece-count-quarter',
     ],
   },
@@ -106,6 +111,11 @@ export const stages: Stage[] = [
       'chocolate-piece-count-half-three',
       'random-piece-count-half',
       'chocolate-random-piece-count-third',
+      'random-piece-count-five-sixths-different',
+      'random-piece-count-two-thirds-triple',
+      'random-piece-count-seven-twelfths-difference',
+      'random-piece-count-two-thirds-pair-double',
+
       'topping-strawberry',
       'topping-banana-cream',
       'topping-strawberry-cream',

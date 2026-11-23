@@ -1,3 +1,4 @@
+import { matchesPieceSizeRule } from './pieceSizeRule'
 import type { CakeKind, CakePieceModel, Order } from '../types/game'
 import { addFractions, areFractionsEqual } from './fraction'
 export function evaluateOrder(order: Order, pieces: CakePieceModel[], fallbackKind: CakeKind) {
@@ -11,5 +12,6 @@ export function evaluateOrder(order: Order, pieces: CakePieceModel[], fallbackKi
   const toppingCorrect = !request || (toppingsIntact && (request.total !== undefined
     ? toppings.length === request.total
     : (['strawberry', 'banana', 'cream'] as const).every(kind => toppings.filter(t => t.kind === kind).length === (request.counts?.[kind] ?? 0))))
-  return { cakeCorrect, quantityCorrect, toppingCorrect, correct: cakeCorrect && quantityCorrect && toppingCorrect }
+  const pieceSizeCorrect = matchesPieceSizeRule(order, pieces.map(p => p.fraction))
+  return { pieceSizeCorrect, cakeCorrect, quantityCorrect, toppingCorrect, correct: cakeCorrect && quantityCorrect && toppingCorrect && pieceSizeCorrect }
 }

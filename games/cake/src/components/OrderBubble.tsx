@@ -1,3 +1,4 @@
+import { pieceSizeInstruction, pieceSizeHint } from '../utils/pieceSizeRule'
 import { getCakeById } from '../data/cakes'
 import type { CakeDefinition, Fraction, Order } from '../types/game'
 import { formatFraction, gcd } from '../utils/fraction'
@@ -24,7 +25,7 @@ export function OrderBubble({ order, cake, onHintToggle }: OrderBubbleProps) {
   const request = order.items
     ? order.items.map(item => `${getCakeById(item.cakeKind).name}を${formatFraction(item.target)}個分`).join('、') + 'ください。'
     : `${cake.name}を${amount}個分ください。`
-  const bonusRequest = order.toppingRequest ? order.message : order.perfectPieceCount !== undefined
+  const bonusRequest = order.pieceSizeRule ? pieceSizeInstruction(order) : order.toppingRequest ? order.message : order.perfectPieceCount !== undefined
     ? `${order.perfectPieceCount}ピースで作ると最高評価です。`
     : order.recipePieces !== undefined
       ? `${order.recipePieces.map(formatFraction).join('と')}の組み合わせだと、もっと嬉しいです。`
@@ -34,7 +35,7 @@ export function OrderBubble({ order, cake, onHintToggle }: OrderBubbleProps) {
   const denominator = piecePlan.reduce((common, piece) =>
     common * piece.denominator / gcd(common, piece.denominator), 1)
   const numerators = piecePlan.map((piece) => piece.numerator * (denominator / piece.denominator))
-  const hint = order.items
+  const hint = order.pieceSizeRule ? pieceSizeHint(order) : order.items
     ? 'ケーキを切り替えて、同じトレーにのせよう。ケーキごとの量を確認してね。'
     : order.toppingRequest ? 'トッピングのないところを切ろう。トレーのトッピングが注文と同じ種類と数になるように分けてね。'
     : isPieceCountChallenge

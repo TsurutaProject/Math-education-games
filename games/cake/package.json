@@ -11,7 +11,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview --host 0.0.0.0",
-    "test:stages": "node --test tests/new-stages.test.mjs tests/stage-flow.test.mjs"
+    "test:stages": "node --test tests/new-stages.test.mjs tests/piece-size-rule.test.mjs tests/stage-flow.test.mjs"
   },
   "dependencies": {
     "react": "^19.2.6",

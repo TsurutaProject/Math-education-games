@@ -54,6 +54,7 @@ export interface Order {
   message: string
   difficulty: number
   recipePieces?: Fraction[]
+  pieceSizeRule?: 'different' | 'double' | 'equal' | 'triple' | 'difference-twelfth' | 'pair-double'
   perfectPieceCount?: number
 }
 

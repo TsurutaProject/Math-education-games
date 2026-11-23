@@ -367,7 +367,9 @@ export function CakeBoard({
               className="cut-swipe"
             />
           ) : null}
-          <circle cx="120" cy="120" r="18" className="cake-center" style={{ fill: cake.centerColor }} />
+          {interactionMode === 'cut' && showCuttingGuide && pieces.length > 0 ? (
+            <circle cx="120" cy="120" r="2.5" className="cake-center-guide" style={{ fill: cake.guideColor }} pointerEvents="none" aria-hidden="true" />
+          ) : null}
         </svg>
         {toolCursorPosition !== null && !isCarryingPiece ? (
           <img
