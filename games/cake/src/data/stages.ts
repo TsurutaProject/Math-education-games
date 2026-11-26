@@ -30,7 +30,7 @@ export const stages: Stage[] = [
   },
   {
     id: 'topping-orders', title: 'トッピングの注文',
-    description: 'トッピングを切らずに、注文どおりの種類と数を分けよう。',
+    description: '注文どおりの種類と数のトッピングを入れよう。',
     goal: 'お客さん5人に販売する', targetServes: 5,
     allowedCuts: [2, 3, 4, 6, 12],
     orderIds: ['topping-strawberry', 'topping-banana-cream', 'topping-three', 'topping-cream-quarter', 'topping-banana-half', 'topping-any-two-half'],
@@ -52,6 +52,10 @@ export const stages: Stage[] = [
       'mix-half',
       'third-quarter-seven-twelfths',
       'quarter-third-sixth-three-quarters',
+      'chocolate-quarter-pair-half',
+      'chocolate-half-sixth-two-thirds',
+      'chocolate-half-quarter-three-quarters',
+      'chocolate-mixed-eleven-twelfths',
     ],
   },
   {

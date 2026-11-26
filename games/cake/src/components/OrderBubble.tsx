@@ -1,3 +1,4 @@
+import { toppingInstruction } from '../data/toppingText'
 import { pieceSizeInstruction, pieceSizeHint } from '../utils/pieceSizeRule'
 import { getCakeById } from '../data/cakes'
 import type { CakeDefinition, Fraction, Order } from '../types/game'
@@ -7,6 +8,7 @@ import { FuriganaText } from './FuriganaText'
 interface OrderBubbleProps {
   order: Order
   onHintToggle: (open: boolean) => void
+  emphasizeCakeKind: boolean
   cake: CakeDefinition
 }
 
@@ -18,14 +20,9 @@ const getPiecePlan = (order: Order): Fraction[] => {
   return [order.target]
 }
 
-export function OrderBubble({ order, cake, onHintToggle }: OrderBubbleProps) {
-  const amount = order.target.denominator === 1
-    ? `${order.target.numerator}`
-    : `${order.target.denominator}分の${order.target.numerator}`
-  const request = order.items
-    ? order.items.map(item => `${getCakeById(item.cakeKind).name}を${formatFraction(item.target)}個分`).join('、') + 'ください。'
-    : `${cake.name}を${amount}個分ください。`
-  const bonusRequest = order.pieceSizeRule ? pieceSizeInstruction(order) : order.toppingRequest ? order.message : order.perfectPieceCount !== undefined
+export function OrderBubble({ order, cake, onHintToggle, emphasizeCakeKind }: OrderBubbleProps) {
+  const requestItems = order.items ?? [{ cakeKind: cake.id, target: order.target }]
+  const bonusRequest = order.pieceSizeRule ? pieceSizeInstruction(order) : order.toppingRequest ? toppingInstruction(order) : order.perfectPieceCount !== undefined
     ? `${order.perfectPieceCount}ピースで作ると最高評価です。`
     : order.recipePieces !== undefined
       ? `${order.recipePieces.map(formatFraction).join('と')}の組み合わせだと、もっと嬉しいです。`
@@ -37,7 +34,7 @@ export function OrderBubble({ order, cake, onHintToggle }: OrderBubbleProps) {
   const numerators = piecePlan.map((piece) => piece.numerator * (denominator / piece.denominator))
   const hint = order.pieceSizeRule ? pieceSizeHint(order) : order.items
     ? 'ケーキを切り替えて、同じトレーにのせよう。ケーキごとの量を確認してね。'
-    : order.toppingRequest ? 'トッピングのないところを切ろう。トレーのトッピングが注文と同じ種類と数になるように分けてね。'
+    : order.toppingRequest ? toppingInstruction(order)
     : isPieceCountChallenge
     ? `合計を${formatFraction(order.target)}にそろえよう。大きいピースをさらに切ると、量を変えずにピースの数を増やせるよ。最高評価は${order.perfectPieceCount}ピースです。`
     : piecePlan.length > 1
@@ -50,7 +47,14 @@ export function OrderBubble({ order, cake, onHintToggle }: OrderBubbleProps) {
         <p className="order-bubble__message">
           <span className="asset-label order-label"><span className="badge-text badge-ruby" aria-label="注文">注文<span className="badge-reading" aria-hidden="true">ちゅうもん</span></span></span>
           <strong className="order-bubble__message-text">
-            <FuriganaText text={request} />
+            {requestItems.map(item => (
+              <span className="order-request-item" key={item.cakeKind}>
+                <span className={`order-request-name${emphasizeCakeKind ? ' order-request-key' : ''}`}><FuriganaText text={getCakeById(item.cakeKind).name} /></span>
+                <span className="order-request-connector">を</span>
+                <span className="order-request-key"><FuriganaText text={`${item.target.denominator === 1 ? item.target.numerator : `${item.target.denominator}分の${item.target.numerator}`}個分`} /></span>
+              </span>
+            ))}
+            <span className="order-request-connector">ください。</span>
             {bonusRequest !== '' && <span className="order-bonus-request"><FuriganaText text={bonusRequest} /></span>}
           </strong>
         </p>

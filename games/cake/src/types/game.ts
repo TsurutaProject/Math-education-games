@@ -46,7 +46,7 @@ export interface CakeDefinition {
 
 export interface Order {
   items?: { cakeKind: CakeKind; target: Fraction }[]
-  toppingRequest?: { counts?: Partial<Record<ToppingKind, number>>; total?: number }
+  toppingRequest?: { requireIntact?: boolean; counts?: Partial<Record<ToppingKind, number>>; total?: number }
   id: string
   customerName: CustomerKind
   cakeKind: CakeKind

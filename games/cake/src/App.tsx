@@ -1,3 +1,4 @@
+import { getCakeFeedback } from './utils/cakeFeedback'
 import { pieceSizeInstruction } from './utils/pieceSizeRule'
 import { canDropOnTray } from './utils/trayDrop'
 import { drawMasterOrder } from './data/masterOrders'
@@ -391,7 +392,10 @@ function App() {
   const tutorialExampleOrder = guidedTutorialStep === null
     ? undefined
     : orders.find((order) => order.id === 'half')
-  const activeOrder = tutorialExampleOrder ?? stageOrders.find((order) => order.id === activeOrderId) ?? stageOrders[0]
+  const baseOrder = tutorialExampleOrder ?? stageOrders.find((order) => order.id === activeOrderId) ?? stageOrders[0]
+  const activeOrder = useMemo(() => baseOrder.toppingRequest && activeStage.id === 'topping-orders'
+    ? { ...baseOrder, toppingRequest: { ...baseOrder.toppingRequest, requireIntact: false } }
+    : baseOrder, [baseOrder, activeStage.id])
   const activeToppings = useMemo(
     () => activeOrder.toppingRequest ? createToppingLayout(activeOrder, toppingLayoutIndex) : getCakeToppings(activeCake, toppingLayoutIndex),
     [activeOrder, activeCake, toppingLayoutIndex],
@@ -1056,8 +1060,7 @@ function App() {
       playSound('failure')
       setResult({
         kind: 'try-again',
-        title: 'ケーキを確認してね',
-        detail: `${getCakeById(activeOrder.cakeKind).name}の注文です。`,
+        ...getCakeFeedback(activeOrder, selectedPieces, activeCakeId),
       })
       if (guidedTutorialStep === null) {
         setCombo(0)
@@ -1084,7 +1087,7 @@ function App() {
     if (activeOrder.items !== undefined && !quantityCorrect) {
       playSound('failure')
       setCombo(0)
-      setResult({ kind: 'try-again', title: 'ケーキを確認してね', detail: 'ケーキごとに、注文と同じ量にしよう。' })
+      setResult({ kind: 'try-again', ...getCakeFeedback(activeOrder, selectedPieces, activeCakeId) })
       return
     }
     if (quantityCorrect && !pieceSizeCorrect) {
@@ -1448,7 +1451,7 @@ function App() {
       <div className="game-layout">
         <section className="order-area" aria-label="お客さんの注文">
           <CustomerQueue orders={visibleQueueOrders.slice(0, 1)} activeOrderId={activeOrder.id} />
-          <OrderBubble order={activeOrder} cake={getCakeById(activeOrder.cakeKind)} onHintToggle={open => getResearch().action(open ? 'hint_open' : 'hint_close')} />
+          <OrderBubble emphasizeCakeKind={stageAvailableCakeIds.includes('chocolate')} order={activeOrder} cake={getCakeById(activeOrder.cakeKind)} onHintToggle={open => getResearch().action(open ? 'hint_open' : 'hint_close')} />
         </section>
         <section className="play-area" aria-label="まな板">
           <div className="workbench-heading"><h2 className="asset-label board-label"><span className="badge-text" aria-label="まな板">まな<span className="badge-ruby">板<span className="badge-reading" aria-hidden="true">いた</span></span></span></h2>

@@ -175,3 +175,44 @@ test('総合ステージで全6課題を続けて販売し、注文と配置が�
   }
   assert.equal(categories.size,6)
 })
+test('2種類注文は足りないケーキだけを具体的に案内する',()=>{
+ const h=setup(6)
+ const order=h.find('OrderBubble').order
+ const item=order.items.find(i=>i.cakeKind==='shortcake')
+ cutAndMove(h,item.target.numerator/item.target.denominator*360)
+ h.act(()=>h.serve().onClick())
+ const result=h.find('ResultMessage').result
+ assert.equal(result.kind,'try-again')
+ assert.match(result.detail,/チョコレートケーキが足りない/)
+ assert.doesNotMatch(result.detail,/ショートケーキが/)
+})
+test('ステージ3の出題にトッピングを切らない条件を付けない',()=>{
+ const h=setup(2)
+ assert.equal(h.find('OrderBubble').order.toppingRequest.requireIntact,false)
+})
+
+test('ケーキ名の強調はチョコを注文できるステージ4以降だけ', () => {
+  for (let stage = 0; stage < 8; stage++) {
+    const h = setup(stage)
+    assert.equal(h.find('OrderBubble').emphasizeCakeKind, stage >= 3)
+  }
+})
+
+test('ステージ4と5は解放後に両方の種類を注文できる', () => {
+  for (const stage of [3, 4]) {
+    const h = setup(stage)
+    const kinds = []
+    for (let i = 0; i < 4; i++) {
+      const order = h.find('OrderBubble').order
+      kinds.push(order.cakeKind)
+      h.act(() => h.find('CakeSelector').onSelectCake(order.cakeKind))
+      cutAndMove(h, 360 * order.target.numerator / order.target.denominator)
+      h.act(() => h.serve().onClick())
+      if (h.find('ResultMessage').result.kind === 'warning') h.act(() => h.find('ResultMessage').onConfirm())
+      assert.equal(h.find('ResultMessage').result.combo, i + 1)
+      h.act(() => h.find('ResultMessage').onDismiss())
+    }
+    assert.ok(kinds.includes('shortcake'))
+    assert.ok(kinds.includes('chocolate'))
+  }
+})

@@ -1,6 +1,6 @@
 import type { CakeKind, CakePieceModel, Order, Topping, ToppingKind } from '../types/game'
 import { addFractions, formatFraction } from '../utils/fraction'
-import { evaluateOrder } from '../utils/orderEvaluation'
+import { evaluateOrder, getServedToppings } from '../utils/orderEvaluation'
 
 const names: Record<ToppingKind, string> = { strawberry: 'いちご', banana: 'バナナ', cream: 'クリーム' }
 
@@ -9,7 +9,7 @@ export function getToppingFeedback(order: Order, pieces: CakePieceModel[], cakeK
   const total = formatFraction(addFractions(pieces.map(piece => piece.fraction)))
   const messages: string[] = []
   if (!quantityCorrect) messages.push(`ケーキの量は今${total}、注文は${formatFraction(order.target)}だよ。`)
-  const toppings = pieces.flatMap(piece => piece.toppings ?? [])
+  const toppings = getServedToppings(pieces)
   const request = order.toppingRequest
   const describeDifference = (name: string, actual: number, expected: number) => {
     if (actual < expected) messages.push(`${name}が${expected - actual}つ足りないよ。`)
@@ -25,7 +25,7 @@ export function getToppingFeedback(order: Order, pieces: CakePieceModel[], cakeK
   // Cut history can include toppings on pieces left on the board.
   const damagedIds = new Set(pieces.flatMap(piece => piece.cutToppingIds ?? []))
   const damagedKinds = [...new Set(cakeToppings.filter(t => damagedIds.has(t.id)).map(t => t.kind))]
-  if (damagedIds.size > 0) {
+  if (request?.requireIntact !== false && damagedIds.size > 0) {
     const damagedNames = damagedKinds.length ? damagedKinds.map(kind => names[kind]).join('と') : 'トッピング'
     messages.push(`${damagedNames}を切ってしまっているよ。`)
   }

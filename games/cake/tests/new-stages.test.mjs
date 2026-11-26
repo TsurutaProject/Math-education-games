@@ -139,3 +139,15 @@ test('以前の解放済みステージを維持し、旧マスターのクリ�
   assert.equal(getUnlockedStageIndex(stages,7,[],stageOrderVersion),7)
   assert.equal(getUnlockedStageIndex(stages,0,['two-cake-orders'],null),7)
 })
+test('ステージ3の条件では切ったトッピングを許可し、通常の最終条件では拒否する',()=>{
+ const order=orders.find(o=>o.id==='topping-cream-quarter')
+ const cream={id:'cream-1',kind:'cream'}
+ const served={...piece('shortcake',1,4,[cream]),cutToppingIds:['cream-1']}
+ const relaxed={...order,toppingRequest:{...order.toppingRequest,requireIntact:false}}
+ assert.equal(evaluate(relaxed,[served]).correct,true)
+ assert.equal(evaluate(order,[served]).correct,false)
+ assert.equal(evaluate(relaxed,[{...served,toppings:[cream,{id:'banana-1',kind:'banana'}]}]).correct,false)
+ assert.equal(getToppingFeedback(relaxed,[served],'shortcake',[cream]).detail,'')
+ // The same original topping on two adjoining pieces is counted once.
+ assert.equal(evaluate(relaxed,[{...served,fraction:{numerator:1,denominator:12}},{...served,fraction:{numerator:1,denominator:6}}]).correct,true)
+})

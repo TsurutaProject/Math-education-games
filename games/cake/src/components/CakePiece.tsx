@@ -49,7 +49,9 @@ export function CakePiece({
     window.getSelection()?.removeAllRanges()
     onCarryPieceChange(piece, { x: event.clientX, y: event.clientY })
 
+    let finished = false
     const cleanup = (): void => {
+      finished = true
       document.removeEventListener('pointermove', handleDocumentPointerMove)
       document.removeEventListener('pointerup', handleDocumentPointerUp)
       document.removeEventListener('pointercancel', handleDocumentPointerCancel)
@@ -62,11 +64,11 @@ export function CakePiece({
     const visibilityChange = (): void => { if (document.hidden) cancel() }
     const handleDocumentPointerMove = (event: globalThis.PointerEvent): void => {
       if (event.pointerId !== pointerId) return
-      if (event.buttons === 0) { cancel(); return }
+      if (event.buttons === 0) { handleDocumentPointerUp(event); return }
       onCarryPieceChange(piece, { x: event.clientX, y: event.clientY })
     }
     const handleDocumentPointerUp = (event: globalThis.PointerEvent): void => {
-      if (event.pointerId !== pointerId) return
+      if (finished || event.pointerId !== pointerId) return
       cleanup()
       if (canDropOnTray(event.clientX, event.clientY)) {
         onMoveToTray(piece)

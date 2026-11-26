@@ -52,3 +52,15 @@ test('トレーから離れた場所・画面外・隣のボタンには置か�
   h.documentEvents.get('pointerup')({pointerId:1,clientX,clientY});assert.equal(h.moved(),0)
  }
 })
+test('動かしながら離したbuttons=0のpointermoveで確定し、続くpointerupで二重移動しない',()=>{
+ const h=setup({closest:s=>s==='.tray'?{}:null},{left:100,right:500,top:100,bottom:400})
+ const up=h.documentEvents.get('pointerup')
+ h.documentEvents.get('pointermove')({pointerId:1,buttons:0,clientX:200,clientY:200})
+ assert.equal(h.moved(),1);assert.equal(h.carried(),null);assert.equal(h.documentEvents.size,0)
+ up({pointerId:1,clientX:200,clientY:200});assert.equal(h.moved(),1)
+})
+test('まな板上でbuttons=0になった場合は移動せず終了する',()=>{
+ const h=setup({closest:()=>null},{left:100,right:500,top:100,bottom:400})
+ h.documentEvents.get('pointermove')({pointerId:1,buttons:0,clientX:10,clientY:10})
+ assert.equal(h.moved(),0);assert.equal(h.carried(),null);assert.equal(h.documentEvents.size,0)
+})

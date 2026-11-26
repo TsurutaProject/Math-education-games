@@ -310,7 +310,7 @@ export const orders: Order[] = [
     cakeKind: 'chocolate',
     target: { numerator: 1, denominator: 2 },
     message: 'チョコケーキを半分ください。3ピースなら最高です',
-    difficulty: 4,
+    difficulty: 3,
     perfectPieceCount: 3,
   },
   {
