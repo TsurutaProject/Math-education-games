@@ -83,7 +83,7 @@ body {
   margin: 0;
   padding: 0 0 12px;
   display: flex;
-  gap: clamp(12px, 3vw, 40px);
+  gap: clamp(8px, 1.5vw, 20px);
   align-items: stretch;
   justify-content: center;
 }
@@ -91,7 +91,7 @@ body {
 .home__games > li {
   flex: 1 1 0;
   min-width: 0;
-  max-width: 460px;
+  max-width: 560px;
 }
 
 .game-card {
@@ -117,6 +117,7 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  scale: 1.14;
 }
 
 .game-card__image--hover {
@@ -173,7 +174,7 @@ body {
   }
 
   .home__games > li {
-    width: min(100%, 360px);
+    width: min(100%, 420px);
     flex: none;
   }
 }
