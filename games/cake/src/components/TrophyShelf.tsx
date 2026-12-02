@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import trophyIcon from '../data/ui/trophy.png'
 import type { TrophyDefinition, TrophyProgress } from '../types/game'
 import { FuriganaText } from './FuriganaText'
@@ -7,13 +7,14 @@ interface TrophyShelfProps {
   trophies: TrophyDefinition[]
   unlockedTrophyIds: string[]
   progress: TrophyProgress
+  isTrophyListOpen: boolean
+  setIsTrophyListOpen: (open: boolean) => void
 }
 
-export function TrophyShelf({ trophies, unlockedTrophyIds, progress }: TrophyShelfProps) {
+export function TrophyShelf({ trophies, unlockedTrophyIds, progress, isTrophyListOpen, setIsTrophyListOpen }: TrophyShelfProps) {
   const maskId = useId()
   const filterId = useId()
   const goldId = useId()
-  const [isTrophyListOpen, setIsTrophyListOpen] = useState(false)
 
   return (
     <>

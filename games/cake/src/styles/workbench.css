@@ -8,6 +8,8 @@
 /* The play-screen logo returns to the cake title. */
 .game-logo { border: 0; padding: 0; font: inherit; font-weight: 900; cursor: pointer; }
 .sound-toggle { top: 24px; right: 32px; border-color: #864b19; color: #593600; box-shadow: none; }
+.game-header .sound-toggle { z-index: auto; }
+.sound-toggle:disabled { cursor: default; }
 .workbench-navigation { max-width: 1480px; margin: auto auto 20px; display: flex; justify-content: space-between; gap: 12px; align-items: start; }
 .workbench-navigation .help-menu { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; border: 0; background: none; box-shadow: none; }
 .workbench-navigation button { min-height: 44px; background: #925400; color: white; border-radius: 8px; }

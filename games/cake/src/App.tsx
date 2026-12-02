@@ -16,7 +16,7 @@ import { CakeSelector } from './components/CakeSelector'
 import { CustomerQueue } from './components/CustomerQueue'
 import { GameControls } from './components/GameControls'
 import { GuidedTutorial, type GuidedTutorialStep } from './components/GuidedTutorial'
-import { HelpMenu } from './components/HelpMenu'
+import { HelpMenu, type HelpView } from './components/HelpMenu'
 import { FuriganaText } from './components/FuriganaText'
 import { OrderBubble } from './components/OrderBubble'
 import { ResultMessage } from './components/ResultMessage'
@@ -337,6 +337,8 @@ const getStageCakes = (stageIndex: number): typeof cakes =>
 function App() {
   const [logExportOpen, setLogExportOpen] = useState(false)
   const [screen, setScreen] = useState<GameScreen>(isAdminMode ? 'stageSelect' : 'title')
+  const [helpView, setHelpView] = useState<HelpView | null>(null)
+  const [isTrophyListOpen, setIsTrophyListOpen] = useState(false)
   const [guidedTutorialStep, setGuidedTutorialStep] = useState<GuidedTutorialStep | null>(null)
   const [activeStageIndex, setActiveStageIndex] = useState(0)
   const [stageServedCount, setStageServedCount] = useState(0)
@@ -1338,6 +1340,8 @@ function App() {
   }
 
   const showStageSelect = (): void => {
+    setHelpView(null)
+    setIsTrophyListOpen(false)
     getResearch().leave('stage_select')
     setGuidedTutorialStep(null)
     setResult(idleResult)
@@ -1347,6 +1351,8 @@ function App() {
   }
 
   const showTitle = (): void => {
+    setHelpView(null)
+    setIsTrophyListOpen(false)
     showStageSelect()
     setScreen('title')
   }
@@ -1382,6 +1388,7 @@ function App() {
       type="button"
       className={`sound-toggle${isSoundEnabled ? ' is-on' : ''}`}
       onClick={toggleSound}
+      disabled={helpView !== null || isTrophyListOpen || guidedTutorialStep !== null}
       aria-pressed={isSoundEnabled}
     >
       <span aria-hidden="true">♪</span>
@@ -1453,7 +1460,7 @@ function App() {
       </header>
       <nav className="workbench-navigation" aria-label="ゲームメニュー">
         <button type="button" className="button stage-select-return" onClick={showStageSelect}><FuriganaText text="← ステージ一覧" /></button>
-        <HelpMenu onOpenTutorial={openGuidedTutorial} />
+        <HelpMenu openView={helpView} setOpenView={setHelpView} onOpenTutorial={openGuidedTutorial} />
       </nav>
       <div className="game-layout">
         <section className="order-area" aria-label="お客さんの注文">
@@ -1514,7 +1521,7 @@ function App() {
           </button>
           <p className="tray-return-help"><FuriganaText text="ピースを押すと、まな板に戻せます。" /></p>
           <div className="workbench-score">
-            <TrophyShelf trophies={trophies} unlockedTrophyIds={unlockedTrophyIds} progress={trophyProgress} />
+            <TrophyShelf trophies={trophies} unlockedTrophyIds={unlockedTrophyIds} progress={trophyProgress} isTrophyListOpen={isTrophyListOpen} setIsTrophyListOpen={setIsTrophyListOpen} />
           <dl className="score-board" aria-label="スコア">
             <div className="score-card score-card--sales">
               <dt><FuriganaText text="売上" /></dt>
