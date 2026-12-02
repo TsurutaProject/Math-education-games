@@ -231,7 +231,9 @@ export function shooterOf(v: Variant, s: Settings): 'tap' | Shooter {
  * （URL の ?shooter= や設定パネルで選んだものは使わない）。ふだんの画面では設定のまま。
  * A は表の射撃タイプがない（null）ので設定のまま（shooterOf でタップになる）。
  */
-export function playSettings(node: Pick<CourseNode, 'shooter'>, settings: Settings, exhibit: boolean): Settings {
+export function playSettings(node: Pick<CourseNode, 'shooter'> & Partial<Pick<CourseNode, 'role'>>, settings: Settings, exhibit: boolean): Settings {
+  // 旧タップの導入問題は、通常・展示のどちらでもコルク銃で操作を覚える。
+  if (node.role === 'intro' && node.shooter === 'gun') return { ...settings, shooter: 'gun' };
   return exhibit && node.shooter ? { ...settings, shooter: node.shooter } : settings;
 }
 

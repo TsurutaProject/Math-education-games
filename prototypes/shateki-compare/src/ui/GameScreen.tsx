@@ -20,7 +20,7 @@ import { CelebrateOverlay, OutOverlay, SolutionCards, ZukanScreen } from './Over
 import { shooterOf, type Settings } from './settings';
 import { sfxClear, sfxOut } from './sound';
 import { Spotlight, TutorialBubble } from './TutorialBubble';
-import { afterRestart, afterShot, coachTargets, TUTORIAL_TARGET, type TutorialStep } from '../logic/tutorial';
+import { afterRestart, afterShot, afterTutorialClear, coachTargets, TUTORIAL_TARGET, type TutorialStep } from '../logic/tutorial';
 import { FIELD_H, FIELD_W } from '../logic/hit';
 
 type Phase = 'playing' | 'celebrate' | 'zukan' | 'out';
@@ -177,7 +177,7 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
       setRestartPulse(0);
       setRound((r) => r + 1);
       setCoachDone(0);
-      // 手引き：当てたあとの説明なら、もう一度撃たせる。クリア後に「べつの解き方」を選んだら、手引きは終わり
+      // 別解への再挑戦では手引きを続け、2つ揃った後だけ終了できる。
       if (reason === 'another_way' && tutorial === 'next') onTutorial('done');
       else onTutorial(afterRestart(tutorial));
       logEvent(
@@ -281,10 +281,10 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
     if (tutorial === 'aim') onTutorial(afterShot(tutorial, info.targetId));
 
     if (next.status === 'cleared') {
-      if (tutorial === 'free') onTutorial('next');
       const key = solutionKey(next.steps);
       const expression = formatExpression(next.steps);
       const isNew = recordSolution(zukan, zid, { key, expression });
+      if (tutorial === 'free' || tutorial === 'another') onTutorial(afterTutorialClear(tutorial, foundEntries(zukan, zid).length));
       log({
         type: 'clear',
         key,
@@ -347,14 +347,14 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
           {tutorial === 'current' && <Spotlight selector=".equation-zero" onOk={() => onTutorial('aim')} onSkip={() => onTutorial('done', true)}>
             <b>いまの かず</b>　0 から スタート
           </Spotlight>}
-          {tutorial === 'aim' && <Spotlight selector={`[data-target-id="${TUTORIAL_TARGET}"]`} pad={14} round tap onSkip={() => onTutorial('done', true)}>
-            ここを タップ！
+          {tutorial === 'aim' && <Spotlight selector={`[data-target-id="${TUTORIAL_TARGET}"]`} pad={14} round onSkip={() => onTutorial('done', true)}>
+            ここを ねらって、ボタンを はなそう！
           </Spotlight>}
           {tutorial === 'changed' && <Spotlight selector=".festival-equation-area" pad={6} onOk={() => onTutorial('free')} onSkip={() => onTutorial('done', true)}>
             <b>{game.current}</b> に なった！　あと <b>{problem.goal - game.current}</b>
           </Spotlight>}
-          {tutorial === 'free' && phase === 'playing' && <TutorialBubble className="tutorial-bottom" onSkip={() => onTutorial('done', true)}>
-            あとは じぶんで えらんで <b>{problem.goal}</b> に しよう
+          {tutorial === 'free' && phase === 'playing' && <TutorialBubble className="tutorial-bottom" >
+            {entries.length ? <>ちがう 解き方で <b>{problem.goal}</b> に しよう</> : <>あとは じぶんで えらんで <b>{problem.goal}</b> に しよう</>}
           </TutorialBubble>}
         </div>
         <div className="play-bottom">
@@ -395,7 +395,7 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
           goal={problem.goal}
           steps={game.steps}
           onRetry={() => startAgain('retry')}
-          onNext={onNext}
+          onNext={tutorial === 'free' || tutorial === 'another' ? undefined : onNext}
         />
       )}
       {phase === 'zukan' && (
@@ -407,11 +407,15 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
           latestIsNew={latest.isNew}
           prize={prize}
           guideNext={tutorial === 'next'}
+          guideAnother={tutorial === 'another'}
           onAnother={() => startAgain('another_way')}
-          onNext={onNext}
+          onNext={tutorial === 'another' ? undefined : onNext}
         />
       )}
-      {phase === 'zukan' && tutorial === 'next' && <Spotlight selector=".tutorial-pulse" onSkip={() => onTutorial('done', true)}>
+      {phase === 'zukan' && tutorial === 'another' && <Spotlight selector=".tutorial-another" >
+        ひとつ 見つけたね！　ほかの 解き方も 見つけよう
+      </Spotlight>}
+      {phase === 'zukan' && tutorial === 'next'  && <Spotlight selector=".tutorial-pulse" onSkip={() => onTutorial('done', true)}>
         できたね！　つぎの もんだいへ
       </Spotlight>}
     </div>

@@ -10,7 +10,7 @@ export function TutorialBubble({ children, okLabel = 'わかった', onOk, onSki
   okLabel?: string;
   /** なければ、つぎへ進むボタンを出さない（照らしたところを撃つ・押す手順） */
   onOk?: () => void;
-  onSkip: () => void;
+  onSkip?: () => void;
   className?: string;
   style?: CSSProperties;
   bubbleRef?: Ref<HTMLDivElement>;
@@ -19,7 +19,7 @@ export function TutorialBubble({ children, okLabel = 'わかった', onOk, onSki
     <div ref={bubbleRef} className={`tutorial-bubble ${className}`} style={style} role="status" aria-live="polite">
       <p className="tutorial-text">{children}</p>
       {onOk && <button className="btn primary tutorial-ok" onClick={onOk} autoFocus>{okLabel}</button>}
-      <button className="tutorial-skip" onClick={onSkip}>とばす</button>
+      {onSkip && <button className="tutorial-skip" onClick={onSkip}>とばす</button>}
     </div>
   );
 }
@@ -57,7 +57,7 @@ export function Spotlight({ selector, pad = 10, round = false, tap = false, chil
   children: ReactNode;
   onOk?: () => void;
   okLabel?: string;
-  onSkip: () => void;
+  onSkip?: () => void;
 }) {
   const [box, setBox] = useState<Box | null>(null);
   // 吹き出しの大きさ（画面からはみ出さないように置くため）

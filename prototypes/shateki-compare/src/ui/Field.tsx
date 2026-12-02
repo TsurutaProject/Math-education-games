@@ -546,6 +546,8 @@ export function Field({ problem, variant, settings, usedIds, calc, shotsLeft, ac
     if (!isInsideField(point)) return;
     const assist = assistNow();
     const hit = hitTest(point, circlesAt(clockRef.current), assist);
+    // 銃へ変更した1-1も、手引きで光らせた的以外では発射しない。
+    if (tutorialTarget && hit !== tutorialTarget) return;
     fire(point, hit, assist, aim.pointerType);
   };
 

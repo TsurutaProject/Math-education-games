@@ -55,6 +55,7 @@ export function App() {
   const mapOpenedAt = useRef(performance.now());
   const mapMisses = useRef(0);
   const openMap = (reason: MapOpenReason) => {
+    if (reason === 'button' && settingsLocked) return;
     // 1-1 の手引きの途中で出たら、マップからやり直す（クリアしたあとなら終わり）
     if (inTutorialProblem) tutorial.go(afterLeave(tutorial.step));
     mapReason.current = reason;
@@ -146,6 +147,7 @@ export function App() {
 
   /** つぎの問題へ。コースの最後の問題のあとはマップにもどる */
   const next = () => {
+    if (inTutorialProblem && tutorial.step !== 'next') return;
     // 手引きの 1-1 から「つぎの問題へ」で進んだら、手引きは終わり
     if (inTutorialProblem) tutorial.go('done');
     const to = nextRef(ref);
@@ -174,7 +176,7 @@ export function App() {
         <div className="where">
           {selectingStage ? 'ステージセレクト' : `ステージ ${mapNo(ref)}`}
         </div>
-        {!selectingStage && <button className="btn small" onClick={() => openMap('button')}>マップへ</button>}
+        {!selectingStage && <button className="btn small" disabled={settingsLocked} onClick={() => openMap('button')}>マップへ</button>}
         {!exhibit && <button className="gear" disabled={settingsLocked} onClick={() => { if (!settingsLocked) setShowSettings(true); }} aria-label="設定">
           ⚙️
         </button>}
