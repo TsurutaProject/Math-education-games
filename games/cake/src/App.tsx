@@ -1374,22 +1374,26 @@ function App() {
     <>
       {isAdminMode ? (screen !== 'playing' && screen !== 'stageResult' ? <div className="admin-indicator admin-indicator--page">ADMIN · ログ OFF</div> : null) : <LogExport open={logExportOpen} onChange={setLogExportOpen} />}
       <audio ref={bgmAudioRef} src={audioAssets.cakeBgm} loop preload="auto" />
-      <button
-        type="button"
-        className={`sound-toggle${isSoundEnabled ? ' is-on' : ''}`}
-        onClick={toggleSound}
-        aria-pressed={isSoundEnabled}
-      >
-        <span aria-hidden="true">♪</span>
-        <span><FuriganaText text={isSoundEnabled ? '音 ON' : '音 OFF'} /></span>
-      </button>
     </>
+  )
+
+  const soundToggle = (
+    <button
+      type="button"
+      className={`sound-toggle${isSoundEnabled ? ' is-on' : ''}`}
+      onClick={toggleSound}
+      aria-pressed={isSoundEnabled}
+    >
+      <span aria-hidden="true">♪</span>
+      <span><FuriganaText text={isSoundEnabled ? '音 ON' : '音 OFF'} /></span>
+    </button>
   )
 
   if (screen === 'title') {
     return (
       <>
         {soundControl}
+        {soundToggle}
         <TitleScreen onStart={() => setScreen('stageSelect')} />
       </>
     )
@@ -1399,6 +1403,7 @@ function App() {
     return (
       <>
         {soundControl}
+        {soundToggle}
         <StageSelectScreen
           stages={stages}
           maxUnlockedStage={maxUnlockedStage}
@@ -1414,6 +1419,7 @@ function App() {
     return (
       <>
         {soundControl}
+        {soundToggle}
         <ChapterResultModal
           stages={stages}
           onSelectStage={showStageSelect}
@@ -1435,6 +1441,7 @@ function App() {
       {soundControl}
       <main className={mainClassName}>
       <header className="game-header">
+        {soundToggle}
         <button type="button" className="game-logo" onClick={showTitle} aria-label="ケーキゲームのタイトルへ"><FuriganaText text="分ケーキ" /></button>
         <div className="game-header__destination">
           <a className="button game-header__platform" href={PLATFORM_URL} target="_top"><FuriganaText text="ゲーム一覧へ" /></a>

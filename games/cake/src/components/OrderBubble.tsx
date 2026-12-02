@@ -21,7 +21,9 @@ const getPiecePlan = (order: Order): Fraction[] => {
 }
 
 export function OrderBubble({ order, cake, onHintToggle, emphasizeCakeKind }: OrderBubbleProps) {
-  const requestItems = order.items ?? [{ cakeKind: cake.id, target: order.target }]
+  const requestItems = order.items?.toSorted((first, second) =>
+    Number(first.cakeKind === 'chocolate') - Number(second.cakeKind === 'chocolate'),
+  ) ?? [{ cakeKind: cake.id, target: order.target }]
   const bonusRequest = order.pieceSizeRule ? pieceSizeInstruction(order) : order.toppingRequest ? toppingInstruction(order) : order.perfectPieceCount !== undefined
     ? `${order.perfectPieceCount}ピースで作ると最高評価です。`
     : order.recipePieces !== undefined
@@ -47,14 +49,14 @@ export function OrderBubble({ order, cake, onHintToggle, emphasizeCakeKind }: Or
         <p className="order-bubble__message">
           <span className="asset-label order-label"><span className="badge-text badge-ruby" aria-label="注文">注文<span className="badge-reading" aria-hidden="true">ちゅうもん</span></span></span>
           <strong className="order-bubble__message-text">
-            {requestItems.map(item => (
+            {requestItems.map((item, index) => (
               <span className="order-request-item" key={item.cakeKind}>
                 <span className={`order-request-name${emphasizeCakeKind ? ' order-request-key' : ''}`}><FuriganaText text={getCakeById(item.cakeKind).name} /></span>
                 <span className="order-request-connector">を</span>
                 <span className="order-request-key"><FuriganaText text={`${item.target.denominator === 1 ? item.target.numerator : `${item.target.denominator}分の${item.target.numerator}`}個分`} /></span>
+                <span className="order-request-connector">{index === requestItems.length - 1 ? 'ください。' : '、'}</span>
               </span>
             ))}
-            <span className="order-request-connector">ください。</span>
             {bonusRequest !== '' && <span className="order-bonus-request"><FuriganaText text={bonusRequest} /></span>}
           </strong>
         </p>
@@ -73,7 +75,7 @@ export function OrderBubble({ order, cake, onHintToggle, emphasizeCakeKind }: Or
                   : `必要な量は${formatFraction(order.target)}個分`
             }
           >
-            {order.items ? order.items.map(item => <span key={item.cakeKind} className="order-piece-chip"><FuriganaText text={`${getCakeById(item.cakeKind).name} ${formatFraction(item.target)}`} /></span>) : isPieceCountChallenge ? (
+            {order.items ? requestItems.map(item => <span key={item.cakeKind} className="order-piece-chip"><FuriganaText text={`${getCakeById(item.cakeKind).name} ${formatFraction(item.target)}`} /></span>) : isPieceCountChallenge ? (
               <span className="order-piece-chip">{order.perfectPieceCount}ピース</span>
             ) : (
               piecePlan.map((fraction, index) => (
