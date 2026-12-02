@@ -83,9 +83,19 @@ export function App() {
     setBgmSettings(settings.bgm, settings.bgmVolume);
   }, [settings]);
 
+  const node = nodeAt(ref) ?? nodeAt(FIRST_REF)!;
+  const variant = node.variant;
+  const problem = problemById(node.problemId)!;
+  // 遊ぶときの設定。展示モードでは、射撃タイプを問題ごとに決めたものにする（#46）
+  const play = useMemo(() => playSettings(node, settings, exhibit), [node, settings, exhibit]);
+  const operation = shooterOf(variant, play);
+  const settingsLocked = tutorial.step !== 'done' || (!selectingStage && (operation === 'sling' || operation === 'ring') && !tutorial.pullSeen(operation));
+  // 新しい人の手引きなどが始まった場合も、設定パネルを残さない。
+  useEffect(() => { if (settingsLocked) setShowSettings(false); }, [settingsLocked]);
+
   // 展示モード：スタッフだけが知っているキー（Ctrl + Shift + S）で、確認してから設定パネルを開く
   useEffect(() => {
-    if (!exhibit || showSettings) return;
+    if (!exhibit || showSettings || settingsLocked) return;
     const onKey = (e: KeyboardEvent) => {
       if (!isStaffKey(e) || e.repeat) return;
       e.preventDefault();
@@ -93,13 +103,9 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [exhibit, showSettings]);
+  }, [exhibit, showSettings, settingsLocked]);
 
-  const node = nodeAt(ref) ?? nodeAt(FIRST_REF)!;
-  const variant = node.variant;
-  const problem = problemById(node.problemId)!;
-  // 遊ぶときの設定。展示モードでは、射撃タイプを問題ごとに決めたものにする（#46）
-  const play = useMemo(() => playSettings(node, settings, exhibit), [node, settings, exhibit]);
+
 
   const restartWith = (reason: StartReason) => setSession((s) => ({ n: s.n + 1, reason }));
 
@@ -169,7 +175,7 @@ export function App() {
           {selectingStage ? 'ステージセレクト' : `ステージ ${mapNo(ref)}`}
         </div>
         {!selectingStage && <button className="btn small" onClick={() => openMap('button')}>マップへ</button>}
-        {!exhibit && <button className="gear" onClick={() => setShowSettings(true)} aria-label="設定">
+        {!exhibit && <button className="gear" disabled={settingsLocked} onClick={() => { if (!settingsLocked) setShowSettings(true); }} aria-label="設定">
           ⚙️
         </button>}
       </header>
@@ -212,7 +218,7 @@ export function App() {
           setPullRender((n) => n + 1);
         }}
       />}
-      {showSettings && (
+      {showSettings && !settingsLocked && (
         <SettingsPanel
           current={ref}
           settings={settings}
