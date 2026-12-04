@@ -105,7 +105,7 @@ describe('refFromUrl（URL で問題を指定する）', () => {
   });
 
   it('前の形の ?variant= は、その遊び方がコースで最初に出てくる問題', () => {
-    expect(refFromUrl('?variant=b')).toEqual({ stage: 3, index: 0 });
+    expect(refFromUrl('?variant=b')).toEqual({ stage: 1, index: 0 });
     expect(refFromUrl('?variant=E&mode=exhibit')).toEqual({ stage: 1, index: 5 });
   });
 
@@ -140,5 +140,16 @@ describe('playSettings（展示モードで射撃タイプを問題ごとに固�
   it('はじめの手引きは、既定で出す。前に保存した設定（tutorial がない）も既定のまま（#15）', () => {
     expect(DEFAULT_SETTINGS.tutorial).toBe(true);
     expect({ ...DEFAULT_SETTINGS, ...upgradeSaved({ laneAssist: false }) }.tutorial).toBe(true);
+  });
+});
+
+// タップから変更した導入問題は、保存した射撃タイプで置き換えない。
+describe('導入問題のコルク銃', () => {
+  it('通常・展示どちらも、パチンコや輪投げの設定より導入の銃を優先する', () => {
+    for (const exhibit of [false, true]) {
+      for (const shooter of ['sling', 'ring'] as const) {
+        expect(playSettings({ role: 'intro', shooter: 'gun' }, { ...DEFAULT_SETTINGS, shooter }, exhibit).shooter).toBe('gun');
+      }
+    }
   });
 });
