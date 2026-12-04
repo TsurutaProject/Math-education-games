@@ -32,9 +32,9 @@ body {
 
 .home {
   --home-padding: clamp(20px, 4vw, 56px);
-  --header-circle-radius: clamp(36px, 4.5vw, 90px);
-  --header-circle-center: calc(var(--home-padding) + var(--header-circle-radius));
-  --header-circle-position: var(--header-circle-center) var(--header-circle-center);
+  --header-circle-x: 10%;
+  --header-circle-y: 16%;
+  --header-circle-radius: 90px;
   font-family: 'KeinannPOP', var(--font-main);
   font-synthesis: none;
   position: relative;
@@ -55,7 +55,7 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(circle at var(--header-circle-position), rgb(255 255 255 / 0.55) var(--header-circle-radius), transparent calc(var(--header-circle-radius) + 1px)),
+    radial-gradient(circle at var(--header-circle-x) var(--header-circle-y), rgb(255 255 255 / 0.55) var(--header-circle-radius), transparent calc(var(--header-circle-radius) + 1px)),
     radial-gradient(circle at 90% 84%, rgb(255 255 255 / 0.45) 0 150px, transparent 151px),
     radial-gradient(circle at 80% 12%, rgb(255 255 255 / 0.35) 0 60px, transparent 61px),
     radial-gradient(circle at 18% 88%, rgb(255 255 255 / 0.3) 0 70px, transparent 71px),
@@ -67,8 +67,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: calc(2 * var(--header-circle-radius));
-  padding-inline-start: calc(2 * var(--header-circle-radius) + clamp(16px, 3vw, 36px));
 }
 
 .home__title {
@@ -184,14 +182,26 @@ body {
   opacity: 1;
 }
 
-@media (max-width: 720px) {
+@media (min-width: 721px) {
   .home {
-    --header-circle-position: 10% 16%;
+    grid-template-rows: 18dvh 1fr;
   }
 
   .home__header {
-    min-height: 0;
-    padding-inline-start: 0;
+    position: absolute;
+    top: var(--header-circle-y);
+    left: calc(var(--header-circle-x) + var(--header-circle-radius) + clamp(16px, 3vw, 36px));
+    right: var(--home-padding);
+    transform: translateY(-50%);
+  }
+
+  .home__games {
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .home__header {
     flex-direction: column;
     gap: 12px;
     text-align: center;
