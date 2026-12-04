@@ -1,9 +1,11 @@
 # 素材のクレジット
 
-素材追加時に記入してください。まだ外部素材は収録していません。
+素材追加時に記入してください。
 
 | ファイル | 用途 | 作者 | 配布元URL | ライセンス・利用条件 | 必要な表記 |
 | --- | --- | --- | --- | --- | --- |
+| `src/data/fonts/wafu-pop/wafu-pop-web.woff2` | 画面の文字（算数の記号以外） | やっちゃん（和風ぽっぷ。Darumadrop One と M PLUS 1p をもとにしたもの） | https://yattyann.booth.pm/ | SIL Open Font License 1.1（使う文字だけを残し woff2 にした。元のフォントと Readme.txt を同じフォルダに置く） | 不要（ライセンスを同梱） |
+| `src/data/fonts/keinann-pop-symbols/keinann-pop-symbols.woff2` | 算数の記号（+ = × ÷ −） | やっちゃん（けいなんポップ。ケーキのゲームと同じ） | https://yattyann.booth.pm/ | SIL Open Font License 1.1（記号の5文字だけを残し woff2 にした。元のフォントは games/cake、Readme.pdf を同じフォルダに置く） | 不要（ライセンスを同梱） |
 
 ## 射的の画像素材
 
