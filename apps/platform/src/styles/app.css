@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'KeinannPOP';
+  src: url('../../../../games/cake/src/data/cake-assets/keinann-pop/keinann-pop-web.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {
@@ -23,6 +31,12 @@ body {
 /* ---------- ホーム（ゲーム選択） ---------- */
 
 .home {
+  --home-padding: clamp(20px, 4vw, 56px);
+  --header-circle-radius: clamp(36px, 4.5vw, 90px);
+  --header-circle-center: calc(var(--home-padding) + var(--header-circle-radius));
+  --header-circle-position: var(--header-circle-center) var(--header-circle-center);
+  font-family: 'KeinannPOP', var(--font-main);
+  font-synthesis: none;
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
@@ -30,7 +44,7 @@ body {
   grid-template-rows: auto 1fr;
   align-items: center;
   gap: clamp(12px, 3vh, 32px);
-  padding: clamp(20px, 4vw, 56px);
+  padding: var(--home-padding);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -41,7 +55,7 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(circle at 10% 16%, rgb(255 255 255 / 0.55) 0 90px, transparent 91px),
+    radial-gradient(circle at var(--header-circle-position), rgb(255 255 255 / 0.55) var(--header-circle-radius), transparent calc(var(--header-circle-radius) + 1px)),
     radial-gradient(circle at 90% 84%, rgb(255 255 255 / 0.45) 0 150px, transparent 151px),
     radial-gradient(circle at 80% 12%, rgb(255 255 255 / 0.35) 0 60px, transparent 61px),
     radial-gradient(circle at 18% 88%, rgb(255 255 255 / 0.3) 0 70px, transparent 71px),
@@ -53,8 +67,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  width: min(100%, 1340px);
-  margin-inline: auto;
+  min-height: calc(2 * var(--header-circle-radius));
+  padding-inline-start: calc(2 * var(--header-circle-radius) + clamp(16px, 3vw, 36px));
 }
 
 .home__title {
@@ -171,7 +185,13 @@ body {
 }
 
 @media (max-width: 720px) {
+  .home {
+    --header-circle-position: 10% 16%;
+  }
+
   .home__header {
+    min-height: 0;
+    padding-inline-start: 0;
     flex-direction: column;
     gap: 12px;
     text-align: center;
