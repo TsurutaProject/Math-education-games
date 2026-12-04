@@ -1,3 +1,26 @@
+/*
+ * 文字は和風ぽっぷ。和風ぽっぷの × は丸に斜め線の形、= は : に見えるので、
+ * 算数の記号（+ = × ÷ −）だけけいなんポップで出す（issue #71）。
+ * どちらも元のフォントから使う文字だけを残したもの。作り方は src/data/fonts/WEB-FONT.md
+ */
+@font-face {
+  font-family: 'ShatekiSymbols';
+  src: url('./data/fonts/keinann-pop-symbols/keinann-pop-symbols.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  /* 記号だけ。空白を含めないので、行の高さは和風ぽっぷで決まる */
+  unicode-range: U+002B, U+003D, U+00D7, U+00F7, U+2212;
+}
+
+@font-face {
+  font-family: 'WafuPop';
+  src: url('./data/fonts/wafu-pop/wafu-pop-web.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #fff8ee;
   --ink: #2b2118;
@@ -16,7 +39,7 @@
   --op-times: #8a3fd1;
   --good: #2c9a4b;
   --cork: #c98b4a;
-  font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'BIZ UDPGothic', 'Meiryo', system-ui, sans-serif;
+  font-family: 'ShatekiSymbols', 'WafuPop', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'BIZ UDPGothic', 'Meiryo', system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
 }
