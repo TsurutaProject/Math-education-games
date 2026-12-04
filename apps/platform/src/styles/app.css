@@ -131,6 +131,15 @@ body {
   text-align: center;
 }
 
+.game-card__link .game-card__caption {
+  padding: 4px 22px;
+  border-radius: var(--radius-pill);
+  background: #823443;
+  color: #fff7df;
+  font-size: clamp(21px, 3.2vw, 36px);
+  font-weight: 900;
+}
+
 .game-card__caption rt {
   font-size: 0.5em;
 }

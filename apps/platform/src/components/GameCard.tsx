@@ -22,12 +22,12 @@ export function GameCard({ game, onOpen }: GameCardProps) {
   }
 
   return (
-    <a className="game-card game-card__link" href={game.href} aria-label={`${game.label}であそぶ`} onClick={() => onOpen(game)}>
+    <a className="game-card game-card__link" href={game.href} aria-label={game.label} onClick={() => onOpen(game)}>
       {image}
       {game.hoverImage !== undefined && (
         <img className="game-card__image game-card__image--hover" src={game.hoverImage} alt="" width={2670} height={2670} draggable={false} />
       )}
-      <span className="game-card__caption"><RubyText segments={game.title} />であそぶ</span>
+      <span className="game-card__caption"><RubyText segments={game.title} /></span>
     </a>
   )
 }
