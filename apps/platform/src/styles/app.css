@@ -72,7 +72,7 @@ body {
 .home__title {
   margin: 0;
   color: #823443;
-  font-size: clamp(2rem, 5.5vw, 5rem);
+  font-size: clamp(2.5rem, 7vw, 6.25rem);
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: 0.04em;
