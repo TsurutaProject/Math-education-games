@@ -44,7 +44,7 @@
 }
 .spotlight-hole.spotlight-none { outline: none; }
 @keyframes spotlight-pulse { from { outline-offset: 0; } to { outline-offset: 6px; } }
-.tutorial-coach { position: fixed; z-index: 61; }
+.tutorial-coach { position: fixed; z-index: 61; max-width: min(760px, calc(100vw - 32px)); }
 /* 照らした的をたたく指 */
 .spotlight-tap {
   position: fixed; z-index: 61; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
@@ -106,3 +106,20 @@
 @media (max-width: 760px) { .tutorial-bottom .tutorial-text, .tutorial-compact .tutorial-text { font-size: 15px; white-space: normal; } }
 /* 狙い方の手引きの吹き出し：的（上）と発射台（下の真ん中）に重ならない左下の角 */
 .tutorial-corner { left: 12px; bottom: 12px; transform: none; }
+
+/* 銃と棚の間の専用スペースに収める。操作の邪魔をしない。 */
+.tutorial-bubble.tutorial-inline {
+  position: relative;
+  left: auto;
+  transform: none;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 6px 14px;
+  border-width: 2px;
+  box-shadow: none;
+}
+.tutorial-inline .tutorial-text { font-size: clamp(15px, 2vw, 19px); }
+.tutorial-text ruby, .play-zukan ruby { ruby-align: center; }
+.tutorial-text rt, .play-zukan rt { font-size: .55em; font-weight: 600; }

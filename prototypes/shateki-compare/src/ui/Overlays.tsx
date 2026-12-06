@@ -97,7 +97,7 @@ export function ZukanScreen({
 
         <div className="zukan-buttons">
           {!all && (
-            <button className={`btn ${guideNext ? 'ghost' : 'primary'} ${guideAnother ? 'tutorial-another tutorial-pulse' : ''}`} onClick={onAnother} autoFocus={!guideNext}>
+            <button className={`btn ${guideNext ? 'ghost' : 'primary'} ${guideAnother ? 'tutorial-another tutorial-pulse' : ''}`} onClick={onAnother} disabled={guideNext} autoFocus={!guideNext}>
               ほかの解き方を見つける
             </button>
           )}
@@ -105,7 +105,7 @@ export function ZukanScreen({
             つぎの問題へ
           </button>}
           {all && (
-            <button className="btn ghost" onClick={onAnother}>
+            <button className="btn ghost" onClick={onAnother} disabled={guideNext}>
               もういちど あそぶ
             </button>
           )}
