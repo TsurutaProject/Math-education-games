@@ -15,7 +15,10 @@ export function HomePage() {
   return (
     <main className="home">
       <div className="home__bg" aria-hidden="true" />
-      <h1 className="home__title">あそぶゲームを えらんでね！</h1>
+      <header className="home__header">
+        <h1 className="home__title">カズロジック</h1>
+        <p className="home__prompt">あそぶお<ruby>店<rt>みせ</rt></ruby>を えらんでね！</p>
+      </header>
       <ul className="home__games">
         {games.map((game) => (
           <li key={game.id}>

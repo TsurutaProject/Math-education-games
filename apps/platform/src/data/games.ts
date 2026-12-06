@@ -1,3 +1,8 @@
+import cakeShopOpen from '../assets/cake-shop.png'
+import cakeShopClosed from '../assets/cake-shop-closed.png'
+import closedShop from '../assets/closed-shop.png'
+import shootingShop from '../assets/shooting-shop.png'
+
 /** ふりがな付きの文字列。文字列はそのまま、{ base, rt } は base の上に rt を表示する。 */
 export type RubySegment = string | { base: string; rt: string }
 
@@ -8,12 +13,10 @@ export interface GameEntry {
   title: RubySegment[]
   /** ふりがななしの名前（読み上げ用） */
   label: string
-  /** ゲームのイメージカラー（色の元は styles/tokens.css） */
-  color: string
-  icon: string
+  image: string
+  hoverImage?: string
   /** ゲームの URL。ないときは「じゅんびちゅう」でタップできない */
   href?: string
-  isNew?: boolean
 }
 
 /**
@@ -31,26 +34,23 @@ const gameUrl = (envName: string, fallback: string): string => {
 export const games: GameEntry[] = [
   {
     id: 'shateki',
-    title: ['さんすう', { base: '射的', rt: 'しゃてき' }],
-    label: 'さんすう射的',
-    color: 'var(--color-game-shateki)',
-    icon: '🎯',
+    title: ['ピタまと'],
+    label: 'ピタまと',
+    image: shootingShop,
     href: gameUrl('VITE_GAME_SHATEKI_URL', './shateki/'),
   },
   {
     id: 'cake',
     title: [{ base: '分', rt: 'わ' }, 'ケーキ'],
     label: '分ケーキ',
-    color: 'var(--color-game-cake)',
-    icon: '🍰',
+    image: cakeShopClosed,
+    hoverImage: cakeShopOpen,
     href: gameUrl('VITE_GAME_CAKE_URL', './cake/'),
   },
   {
     id: 'next',
-    title: ['？？？'],
+    title: ['じゅんびちゅう'],
     label: 'じゅんびちゅう',
-    color: 'var(--color-game-next)',
-    icon: '❓',
-    isNew: true,
+    image: closedShop,
   },
 ]

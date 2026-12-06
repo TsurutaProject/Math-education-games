@@ -1,17 +1,16 @@
 import { getResearch } from '../research/recorder'
-import { useState } from 'react'
 import { cakeImages, feedbackImages, toolImages } from '../data/assets'
 import { FuriganaText } from './FuriganaText'
 
-type HelpView = 'guide' | 'tutorial'
+export type HelpView = 'guide' | 'tutorial'
 
 interface HelpMenuProps {
+  openView: HelpView | null
+  setOpenView: (view: HelpView | null) => void
   onOpenTutorial: () => void
 }
 
-export function HelpMenu({ onOpenTutorial }: HelpMenuProps) {
-  const [openView, setOpenView] = useState<HelpView | null>(null)
-
+export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProps) {
   return (
     <>
       <section className="help-menu" aria-label="ヘルプ">
