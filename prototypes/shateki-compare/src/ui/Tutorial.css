@@ -1,5 +1,10 @@
 /* はじめの手引き（#15）：画面を暗くして照らす・吹き出し・光る輪・狙い方の手引き。黄色はヒントの光（.hint-glow）と同じ */
+/*
+ * 吹き出し（#71）：クリーム色の地に、こげ茶の二重線（外が太く、内が細い）。暗くした画面から浮くように、外にもクリーム色の縁。
+ * 内側の細い線は inset の影で描くので、padding は影（6px）より広くしておく
+ */
 .tutorial-bubble {
+  --bubble-paper: #fdf6e8;
   position: absolute;
   z-index: 5;
   left: 50%;
@@ -9,28 +14,32 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 18px;
-  border: 4px solid #ffe14d;
-  border-radius: 18px;
-  background: var(--panel);
+  padding: 16px 24px;
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+  background: var(--bubble-paper);
   color: var(--ink);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 28%);
+  box-shadow:
+    inset 0 0 0 4px var(--bubble-paper),
+    inset 0 0 0 6px var(--ink),
+    0 0 0 3px var(--bubble-paper),
+    0 6px 20px rgb(0 0 0 / 28%);
   animation: tutorial-pop .25s ease-out both;
 }
-.tutorial-text { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.45; }
+.tutorial-text { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.45; }
 .tutorial-text b { color: var(--accent); font-size: 1.15em; }
 .tutorial-ok { flex: none; font-size: 18px; }
-/* 「とばす」：吹き出しの右上の角に、小さく */
+/* 「とばす」：吹き出しの右上の角に、こげ茶の札をかぶせる */
 .tutorial-skip {
-  position: absolute; top: -13px; right: 12px;
-  padding: 1px 10px; border: 2px solid #ffe14d; border-radius: 999px;
-  background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  position: absolute; top: -17px; right: 16px;
+  padding: 3px 14px; border: 0; border-radius: 8px;
+  background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
 }
-.tutorial-skip:hover, .tutorial-skip:focus-visible { color: var(--ink); }
+.tutorial-skip:hover, .tutorial-skip:focus-visible { background: #4a3a2e; }
 @keyframes tutorial-pop { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 760px) {
-  .tutorial-bubble { gap: 10px; padding: 10px 12px; }
-  .tutorial-text { font-size: 17px; }
+  .tutorial-bubble { gap: 10px; padding: 12px 14px; }
+  .tutorial-text { font-size: 18px; }
 }
 
 /* 照らすところ：まわりを暗くする穴。穴のふちを黄色く光らせる */
@@ -118,7 +127,8 @@
   margin-inline: auto;
   padding: 6px 14px;
   border-width: 2px;
-  box-shadow: none;
+  /* 小さい吹き出しは、二重線も細く。外の影は付けない */
+  box-shadow: inset 0 0 0 3px var(--bubble-paper), inset 0 0 0 4px var(--ink);
 }
 .tutorial-inline .tutorial-text { font-size: clamp(15px, 2vw, 19px); }
 .tutorial-text ruby, .play-zukan ruby { ruby-align: center; }
