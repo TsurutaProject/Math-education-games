@@ -255,7 +255,7 @@ export function GuidedTutorial({ step, denominator, onAdvance, onSkip }: GuidedT
           <button type="button" onClick={onSkip}>スキップ</button>
         </div>
         <strong><FuriganaText text={content.title} /></strong>
-        <p><FuriganaText text={content.text} /></p>
+        <p>{step === 'topping' ? <><span className="guided-topping-line"><FuriganaText text="トッピングを切らずにわたすと、" /></span><span className="guided-topping-line"><FuriganaText text="売上に120円プラス！" /></span></> : <FuriganaText text={content.text} />}</p>
         {step === 'cut' && <CutVisual smallPiece={denominator === 4} />}
         {step === 'combo' && <ComboVisual />}
         {step === 'order' || step === 'topping' || step === 'combo' || step === 'trophy' ? (

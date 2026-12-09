@@ -577,3 +577,5 @@ body, #root {
 
 .help-guide__step .guide-phrase { display: inline-block; }
 .unlock-title-line { display: block; white-space: nowrap; }
+
+.guided-topping-line { display: block; white-space: nowrap; }
