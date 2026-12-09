@@ -1,7 +1,7 @@
 import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import type { CakeDefinition, CakePieceModel, InteractionMode, Topping } from '../types/game'
 import { toolImages } from '../data/assets'
-import { normalizeAngle, polarToCartesian } from '../utils/cakeGeometry'
+import { describeCakeSlice, normalizeAngle, polarToCartesian } from '../utils/cakeGeometry'
 import { CakePiece } from './CakePiece'
 import { CakePieceLabels } from './CakePieceLabels'
 import { CuttingGuide } from './CuttingGuide'
@@ -18,6 +18,10 @@ interface CakeBoardProps {
   isCarryingPiece: boolean
   interactionMode: InteractionMode
   currentCuts: number
+  dimOtherTutorialPieces?: boolean
+  tutorialPieceDenominator?: number
+  tutorialTrayOccupied?: boolean
+  quarterTutorial?: boolean
   showCuttingGuide?: boolean
   onCutCake: (cuts: number, cutAngles: number[]) => void
   onMovePieceToTray: (piece: CakePieceModel) => void
@@ -169,6 +173,10 @@ export function CakeBoard({
   interactionMode,
   currentCuts,
   showCuttingGuide = true,
+  quarterTutorial = false,
+  dimOtherTutorialPieces = false,
+  tutorialPieceDenominator,
+  tutorialTrayOccupied = false,
   onCutCake,
   onMovePieceToTray,
   onCarryPieceChange,
@@ -243,7 +251,12 @@ export function CakeBoard({
     }, 0)
 
     if (isSwipeOnGuide(currentCuts, swipeStart, end)) {
-      const validCutAngles = getCutAnglesFromSwipe(currentCuts, swipeStart, end).filter((angle) =>
+      const swipeAngles = getCutAnglesFromSwipe(currentCuts, swipeStart, end)
+      if (quarterTutorial && (swipeAngles.length !== 1 || ![0, 90].includes(normalizeAngle(swipeAngles[0])))) {
+        setCutNotice('外側から中心まで切ろう。')
+        return
+      }
+      const validCutAngles = swipeAngles.filter((angle) =>
         isCutAngleInsideBoardPiece(angle, pieces),
       )
 
@@ -302,7 +315,7 @@ export function CakeBoard({
               piece={piece}
               imageFill={`url(#cake-image-${cake.id})`}
               isTrayFull={isTrayFull}
-              canMove={interactionMode === 'move'}
+              canMove={interactionMode === 'move' && !tutorialTrayOccupied && (tutorialPieceDenominator === undefined || piece.fraction.numerator * tutorialPieceDenominator === piece.fraction.denominator)}
               onMoveToTray={onMovePieceToTray}
               onCarryPieceChange={onCarryPieceChange}
             />
@@ -355,9 +368,13 @@ export function CakeBoard({
             )
           })}
           {interactionMode === 'cut' && showCuttingGuide ? (
-            <CuttingGuide cuts={currentCuts} color={cake.guideColor} hiddenAngles={pendingCutAngles} />
+            <CuttingGuide cuts={currentCuts} color={cake.guideColor} hiddenAngles={quarterTutorial ? [...pendingCutAngles, ...cutMarkAngles, 180, 270] : pendingCutAngles} />
           ) : null}
           <CakePieceLabels pieces={pieces} />
+{dimOtherTutorialPieces && tutorialPieceDenominator !== undefined && pieces.filter(piece => piece.fraction.numerator * tutorialPieceDenominator !== piece.fraction.denominator).map(piece => {
+const middle = ((piece.startAngle + piece.endAngle) / 2 - 90) * Math.PI / 180
+return <path key={"dim-" + piece.id} d={describeCakeSlice(120,120,108,piece.startAngle,piece.endAngle)} transform={"translate(" + (4*Math.cos(middle)) + " " + (4*Math.sin(middle)) + ")"} fill="rgba(45,36,32,0.48)" pointerEvents="none" aria-hidden="true" />
+})}
           {swipeStart !== null && swipeEnd !== null ? (
             <line
               x1={swipeStart.x}

@@ -339,6 +339,7 @@ function App() {
   const [screen, setScreen] = useState<GameScreen>(isAdminMode ? 'stageSelect' : 'title')
   const [helpView, setHelpView] = useState<HelpView | null>(null)
   const [isTrophyListOpen, setIsTrophyListOpen] = useState(false)
+  const [tutorialDenominator, setTutorialDenominator] = useState<2 | 4>(2)
   const [guidedTutorialStep, setGuidedTutorialStep] = useState<GuidedTutorialStep | null>(null)
   const [activeStageIndex, setActiveStageIndex] = useState(0)
   const [stageServedCount, setStageServedCount] = useState(0)
@@ -392,14 +393,16 @@ function App() {
   const activeCake = getCakeById(activeCakeId)
   const tutorialExampleOrder = guidedTutorialStep === null
     ? undefined
-    : orders.find((order) => order.id === 'half')
+    : orders.find((order) => order.id === (tutorialDenominator === 2 ? 'half' : 'one-quarter'))
   const baseOrder = tutorialExampleOrder ?? stageOrders.find((order) => order.id === activeOrderId) ?? stageOrders[0]
   const activeOrder = useMemo(() => baseOrder.toppingRequest && activeStage.id === 'topping-orders'
     ? { ...baseOrder, toppingRequest: { ...baseOrder.toppingRequest, requireIntact: false } }
     : baseOrder, [baseOrder, activeStage.id])
   const activeToppings = useMemo(
-    () => activeOrder.toppingRequest ? createToppingLayout(activeOrder, toppingLayoutIndex) : getCakeToppings(activeCake, toppingLayoutIndex),
-    [activeOrder, activeCake, toppingLayoutIndex],
+    () => guidedTutorialStep !== null
+      ? activeCake.toppings.map((topping, index) => ({ ...topping, angle: [45, 135, 225][index] ?? 315 }))
+      : activeOrder.toppingRequest ? createToppingLayout(activeOrder, toppingLayoutIndex) : getCakeToppings(activeCake, toppingLayoutIndex),
+    [activeOrder, activeCake, toppingLayoutIndex, guidedTutorialStep],
   )
   const stageAvailableCakeIds = useMemo(() => {
     const stageCakeIds = getStageCakeIds(activeStageIndex, unlockedCakeIds)
@@ -623,6 +626,7 @@ function App() {
     setCutMarkAngles([])
     setCarriedPiece(null)
     setCurrentCutDenominators([])
+    setTutorialDenominator(2)
     setGuidedTutorialStep('intro')
     setResult(idleResult)
   }
@@ -790,7 +794,14 @@ function App() {
   const advanceGuidedTutorial = (): void => {
     getResearch().event('tutorial_advance', { step: guidedTutorialStep })
     if (guidedTutorialStep === 'intro') {
+      setTutorialDenominator(2)
       setGuidedTutorialStep('order')
+      return
+    }
+
+    if (guidedTutorialStep === 'quarter-intro') {
+      setTutorialDenominator(4)
+      setGuidedTutorialStep('cut')
       return
     }
 
@@ -830,7 +841,7 @@ function App() {
 
     const nextBatch = cutBatch + 1
     const nextBoardPieces = cutCakePieces(boardPieces, cutAngles, activeToppings, nextBatch, activeCake)
-    const hasCutPieces = nextBoardPieces.length > 1
+    const hasTutorialPiece = nextBoardPieces.some(piece => piece.fraction.numerator * tutorialDenominator === piece.fraction.denominator)
     const hasNewCut = nextBoardPieces.length > boardPieces.length ||
       nextBoardPieces.some((piece, index) => piece.pendingCutAngles.length > (boardPieces[index]?.pendingCutAngles.length ?? 0))
     if (hasNewCut) playSound('cut')
@@ -843,7 +854,7 @@ function App() {
     )
     setBoardPieces(nextBoardPieces)
     setResult(idleResult)
-    if (guidedTutorialStep === 'cut' && hasCutPieces) {
+    if (guidedTutorialStep === 'cut' && hasTutorialPiece) {
       setGuidedTutorialStep('move-mode')
     }
   }
@@ -965,6 +976,8 @@ function App() {
     }
 
     setResult(idleResult)
+
+    if (guidedTutorialStep !== null && (piece.fraction.numerator * tutorialDenominator !== piece.fraction.denominator || selectedPieces.length > 0)) return
 
     if (!boardPieces.some((currentPiece) => currentPiece.id === piece.id)) {
       return
@@ -1140,7 +1153,11 @@ function App() {
           orders.find(order => order.id === nextOrderId)?.toppingRequest ? Math.floor(Math.random() * 0xffffffff) : getNextToppingLayoutIndex(activeCake.id, currentIndex),
         )
         resetBoardState(activeCake.id)
-        setGuidedTutorialStep('combo')
+        if (tutorialDenominator === 2) {
+          setGuidedTutorialStep('quarter-intro')
+        } else {
+          setGuidedTutorialStep('combo')
+        }
         setResult(idleResult)
         return
       }
@@ -1440,7 +1457,7 @@ function App() {
     'game-shell',
     screen === 'stageResult' ? 'is-stage-finished' : '',
     carriedPiece === null ? '' : 'is-carrying-piece',
-    guidedTutorialStep === null ? '' : `is-guided guided-step-${guidedTutorialStep}`,
+    guidedTutorialStep === null || result.kind !== 'idle' ? '' : `is-guided guided-step-${guidedTutorialStep}`,
   ].filter(Boolean).join(' ')
 
   return (
@@ -1491,7 +1508,11 @@ function App() {
             isTrayFull={selectedPieces.length >= maxTrayPieces}
             isCarryingPiece={carriedPiece !== null}
             interactionMode={interactionMode}
-            currentCuts={currentCuts}
+            currentCuts={guidedTutorialStep === null ? currentCuts : tutorialDenominator}
+            quarterTutorial={guidedTutorialStep !== null && tutorialDenominator === 4}
+            dimOtherTutorialPieces={guidedTutorialStep === 'move-piece' && tutorialDenominator === 4}
+            tutorialPieceDenominator={guidedTutorialStep !== null ? tutorialDenominator : undefined}
+            tutorialTrayOccupied={guidedTutorialStep !== null && selectedPieces.length > 0}
             showCuttingGuide={guidedTutorialStep !== 'topping'}
             onCutCake={handleCutCake}
             onMovePieceToTray={handleMovePieceToTray}
@@ -1503,7 +1524,13 @@ function App() {
           {screen === 'playing' ? (
             <ResultMessage
               result={result}
-              onDismiss={() => setResult(idleResult)}
+              onDismiss={() => {
+                if (guidedTutorialStep === 'serve' && result.kind === 'try-again') {
+                  selectedPieces.forEach(handleReturnPieceToBoard)
+                  setGuidedTutorialStep('move-piece')
+                }
+                setResult(idleResult)
+              }}
               onConfirm={() => handleServe(true)}
             />
           ) : null}
@@ -1590,7 +1617,8 @@ function App() {
       </div>
       {screen === 'playing' ? (
         <GuidedTutorial
-          step={guidedTutorialStep}
+          step={result.kind === 'idle' ? guidedTutorialStep : null}
+          denominator={tutorialDenominator}
           onAdvance={advanceGuidedTutorial}
           onSkip={skipGuidedTutorial}
         />

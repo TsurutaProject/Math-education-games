@@ -1,3 +1,4 @@
+import { CutVisual, ComboVisual } from './TutorialVisual'
 import { getResearch } from '../research/recorder'
 import { cakeImages, feedbackImages, toolImages } from '../data/assets'
 import { FuriganaText } from './FuriganaText'
@@ -36,7 +37,7 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
             <h2 id="help-title">
               <FuriganaText text={openView === 'guide' ? '操作ガイド' : 'チュートリアル'} />
             </h2>
-            <p className="help-combo-explanation"><FuriganaText text="コンボのボーナス" /><br /><FuriganaText text="注文どおりにわたすとコンボが続くよ。2コンボで50円、3コンボで100円と、ボーナスが50円ずつふえるよ。注文をまちがえると0にもどるよ。ステージを移ってもコンボは続くよ。" /></p>
+
             {openView === 'guide' ? (
               <div className="help-guide">
                 <article className="help-guide__step">
@@ -45,8 +46,9 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
                     <img src={toolImages.cut} alt="" />
                     <span />
                   </div>
+                  <CutVisual smallPiece />
                   <strong>1. <FuriganaText text="切る" /></strong>
-                  <p><FuriganaText text="包丁を選び、点線にそってケーキを切る。小さいピースは外側から中心まで切れば作れます。" /></p>
+                  <p><FuriganaText text="点線をなぞろう。" /></p>
                 </article>
                 <article className="help-guide__step">
                   <div className="help-guide__visual help-guide__visual--move" aria-hidden="true">
@@ -81,7 +83,7 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
                   </div>
                   <div>
                     <strong><FuriganaText text="小さいピースの切り方" /></strong>
-                    <p><FuriganaText text="1/4 や 1/6 は、外側から中心まで切れば作れます。ケーキ全部を切らなくてOK。" /></p>
+                    <CutVisual smallPiece />
                   </div>
                 </article>
                 <article className="hint-card">
@@ -95,6 +97,7 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
                 </article>
               </div>
             )}
+            <ComboVisual />
           </section>
         </div>
       ) : null}

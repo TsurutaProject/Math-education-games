@@ -507,3 +507,39 @@ body, #root {
 .order-bonus-request { font-size: .8em; }
 
 .order-bubble__message-text .order-request-name { font-size: inherit; color: inherit; }
+
+/* Compact visual examples shared by the guide and interactive tutorial. */
+.tutorial-cut { margin: 8px auto; text-align: center; }
+.tutorial-cut svg { display: block; width: 100%; max-width: 240px; height: 150px; margin: auto; }
+.tutorial-cut figcaption { font-size: .85em; }
+.tutorial-cut__knife { animation: tutorial-knife 3s ease-in-out infinite; }
+.tutorial-cut__knife--short { animation-name: tutorial-knife-short; }
+.tutorial-cut__trace { stroke-dasharray: 1; animation: tutorial-trace 3s ease-in-out infinite; }
+@keyframes tutorial-knife { 0%,15% { transform: translateY(0); } 70%,100% { transform: translateY(120px); } }
+@keyframes tutorial-knife-short { 0%,15% { transform: translateY(0); } 70%,100% { transform: translateY(60px); } }
+@keyframes tutorial-trace { 0%,15% { stroke-dashoffset: 1; } 70%,100% { stroke-dashoffset: 0; } }
+.tutorial-combo { margin: 12px 0; text-align: center; }
+.tutorial-combo__steps { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.tutorial-combo__steps > div { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: #e6fff5; color: #176c54; }
+.tutorial-combo__steps b { font-size: .75em; }
+.tutorial-combo__steps strong { font-size: 1.15em; }
+.tutorial-combo__rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; font-size: .75em; }
+.tutorial-combo p { margin: 8px 0; font-size: .85em; }
+.help-guide__step:has(.tutorial-cut) .help-guide__visual--cut { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-cut__knife, .tutorial-cut__trace { animation: none; }
+  .tutorial-cut__knife { transform: translateY(120px); }
+  .tutorial-cut__knife--short { transform: translateY(60px); }
+}
+.tutorial-cut--quarter .tutorial-cut__knife--short { animation: tutorial-quarter-first 5s ease-in-out infinite; }
+.tutorial-cut--quarter .tutorial-cut__trace { animation: tutorial-quarter-trace 5s ease-in-out infinite; }
+.tutorial-cut__second-knife { animation: tutorial-quarter-second 5s ease-in-out infinite; }
+.tutorial-cut__second-trace { stroke-dasharray: 1; animation: tutorial-quarter-second-trace 5s ease-in-out infinite; }
+@keyframes tutorial-quarter-first { 0%,8% { transform: translateY(0); opacity: 1; } 38% { transform: translateY(60px); opacity: 1; } 42%,100% { transform: translateY(60px); opacity: 0; } }
+@keyframes tutorial-quarter-trace { 0%,8% { stroke-dashoffset: 1; } 38%,100% { stroke-dashoffset: 0; } }
+@keyframes tutorial-quarter-second { 0%,42% { transform: translateY(0); opacity: 0; } 46% { transform: translateY(0); opacity: 1; } 78%,92% { transform: translateY(60px); opacity: 1; } 100% { transform: translateY(60px); opacity: 0; } }
+@keyframes tutorial-quarter-second-trace { 0%,46% { stroke-dashoffset: 1; } 78%,100% { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+ .tutorial-cut--quarter .tutorial-cut__knife--short, .tutorial-cut--quarter .tutorial-cut__trace, .tutorial-cut__second-knife, .tutorial-cut__second-trace { animation: none; }
+ .tutorial-cut__second-knife { transform: translateY(60px); }
+}
