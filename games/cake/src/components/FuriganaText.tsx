@@ -5,6 +5,7 @@ interface FuriganaTextProps {
 }
 
 const readings: Array<[string, string]> = [
+  ['移って', 'うつって'],
   ['足りない', 'たりない'],
   ['切らない', 'きらない'],
   ['入る', 'はいる'],

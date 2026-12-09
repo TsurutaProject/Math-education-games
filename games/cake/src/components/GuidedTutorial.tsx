@@ -33,7 +33,7 @@ const stepContent: Record<Exclude<GuidedTutorialStep, 'intro'>, { title: string;
   },
   topping: {
     title: 'トッピングも見よう',
-    text: 'トッピングを切らずに提供できるとボーナスです。',
+    text: 'トッピングを切らずにわたせるとボーナスです。',
   },
   cut: {
     title: 'ケーキを半分に切ろう',
@@ -48,12 +48,12 @@ const stepContent: Record<Exclude<GuidedTutorialStep, 'intro'>, { title: string;
     text: 'トレイへ運ぼう',
   },
   serve: {
-    title: 'お客さんに提供しよう',
-    text: '合計が1/2なら「提供する」を押そう。1/2は1/4＋1/4、3/4は1/2＋1/4のように組み合わせても作れます。',
+    title: 'お客さんにわたそう',
+    text: '合計が1/2なら「わたす」を押そう。1/2は1/4＋1/4、3/4は1/2＋1/4のように組み合わせても作れます。',
   },
   combo: {
     title: 'コンボを見てみよう',
-    text: '成功でコンボが続く',
+    text: '注文どおりにわたすとコンボが続くよ。2コンボで50円、3コンボで100円と、ボーナスが50円ずつふえるよ。注文をまちがえると0にもどるよ。ステージを移ってもコンボは続くよ。',
   },
   trophy: {
     title: 'トロフィーのしくみ',
@@ -213,7 +213,7 @@ export function GuidedTutorial({ step, onAdvance, onSkip }: GuidedTutorialProps)
           <p className="guided-intro__label">チュートリアル</p>
           <h2 id="guided-intro-title"><FuriganaText text="いっしょに注文を完成させよう" /></h2>
           <p>
-            <FuriganaText text="1/2の販売を練習しよう" />
+            <FuriganaText text="1/2をわたす練習をしよう" />
           </p>
           <div className="guided-intro__actions">
             <button type="button" className="button" onClick={onSkip}>

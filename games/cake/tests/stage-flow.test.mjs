@@ -216,3 +216,24 @@ test('ステージ4と5は解放後に両方の種類を注文できる', () => 
     assert.ok(kinds.includes('chocolate'))
   }
 })
+
+test('同じステージの再獲得とクリア時にも今回のトロフィー数を残す', () => {
+  const h = setup(0)
+  const counts = []
+  for (let i = 0; i < 3; i++) {
+    const order = h.find('OrderBubble').order
+    cutAndMove(h, 360 * order.target.numerator / order.target.denominator)
+    h.act(() => h.serve().onClick())
+    if (i < 2) {
+      const result = h.find('ResultMessage').result
+      const count = result.highlights.find(text => text.startsWith('トロフィー '))
+      if (result.trophyHint) assert.ok(count)
+      counts.push(count)
+      h.act(() => h.find('ResultMessage').onDismiss())
+    } else {
+      const summary = h.find('StageResultModal').summary
+      assert.ok(summary.newTrophyCount > 0)
+    }
+  }
+  assert.ok(counts[0])
+})

@@ -152,6 +152,7 @@ export function StageResultModal({
             <dd>{summary.bestCombo} COMBO</dd>
           </div>
         </dl>
+        {summary.newTrophyCount > 0 ? <p className="stage-result-modal__unlock"><FuriganaText text={`トロフィー ${summary.newTrophyCount}個獲得！`} /></p> : null}
         {summary.unlockedNextStage ? <p className="stage-result-modal__unlock"><FuriganaText text="次のステージが解放されました！" /></p> : null}
         <div className="stage-result-modal__actions">
           <button type="button" className="button button--secondary" onClick={onReplay}><FuriganaText text="もう一度" /></button>

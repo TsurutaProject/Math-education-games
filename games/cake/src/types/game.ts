@@ -72,6 +72,7 @@ export interface Stage {
 export type GameScreen = 'title' | 'stageSelect' | 'playing' | 'stageResult' | 'chapterResult'
 
 export interface StageResultSummary {
+  newTrophyCount: number
   stageIndex: number
   servedCount: number
   earnedMoney: number

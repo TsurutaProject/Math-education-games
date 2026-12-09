@@ -36,6 +36,7 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
             <h2 id="help-title">
               <FuriganaText text={openView === 'guide' ? '操作ガイド' : 'チュートリアル'} />
             </h2>
+            <p className="help-combo-explanation"><FuriganaText text="コンボのボーナス" /><br /><FuriganaText text="注文どおりにわたすとコンボが続くよ。2コンボで50円、3コンボで100円と、ボーナスが50円ずつふえるよ。注文をまちがえると0にもどるよ。ステージを移ってもコンボは続くよ。" /></p>
             {openView === 'guide' ? (
               <div className="help-guide">
                 <article className="help-guide__step">
@@ -60,10 +61,10 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
                 <article className="help-guide__step">
                   <div className="help-guide__visual help-guide__visual--serve" aria-hidden="true">
                     <img src={feedbackImages.happy} alt="" />
-                    <div><span>1/2</span><b><FuriganaText text="販売" /></b></div>
+                    <div><span>1/2</span><b><FuriganaText text="わたす" /></b></div>
                   </div>
-                  <strong>3. <FuriganaText text="提供する" /></strong>
-                  <p><FuriganaText text="合計をたしかめて、お客さんに提供する。" /></p>
+                  <strong>3. <FuriganaText text="わたす" /></strong>
+                  <p><FuriganaText text="合計をたしかめて、お客さんにわたす。" /></p>
                 </article>
               </div>
             ) : (

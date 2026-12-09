@@ -386,7 +386,6 @@ function App() {
   const bgmAudioRef = useRef<HTMLAudioElement | null>(null)
   const seenStageOrders = useRef<string[]>([])
   const otherBoards = useRef<SavedBoards>({})
-  const [hasExplainedTrophies, setHasExplainedTrophies] = useState(false)
 
   const activeStage = stages[activeStageIndex] ?? stages[0]
   const stageOrders = useMemo(() => getStageOrders(activeStage.id), [activeStage.id])
@@ -714,7 +713,6 @@ function App() {
     setStageBestCombo(0)
     setCurrentCutDenominators([])
     setTrophyToasts([])
-    setHasExplainedTrophies(false)
     setStageResultSummary(null)
     setGuidedTutorialStep(showTutorial ? 'intro' : null)
     setScreen('playing')
@@ -724,6 +722,7 @@ function App() {
     served: number,
     earned: number,
     stageBestCombo: number,
+    newTrophyCount = 0,
   ): void => {
     if (stageCompletionRef.current) {
       return
@@ -742,6 +741,7 @@ function App() {
       servedCount: served,
       earnedMoney: earned,
       bestCombo: stageBestCombo,
+      newTrophyCount,
       unlockedNextStage,
     })
     setResult(idleResult)
@@ -946,7 +946,7 @@ function App() {
       stages[activeStageIndex + 1]?.requiredUnlockedCakeId === cakeId
 
     if (shouldCompleteStageAfterUnlock) {
-      completeStage(stageServedCount, stageEarned, stageBestCombo)
+      completeStage(stageServedCount, stageEarned, stageBestCombo, newlyUnlockedTrophies.length)
       return
     }
 
@@ -954,7 +954,7 @@ function App() {
       kind: 'bonus',
       title: `${cake.name}を解放しました`,
       detail: newlyUnlockedTrophies.length > 0
-          ? 'トロフィーも獲得しました。次から注文に登場します。'
+          ? `トロフィー ${newlyUnlockedTrophies.length}個獲得！次から注文に登場します。`
           : '今のお客さんはそのまま。次から注文に登場します。',
     })
   }
@@ -1116,8 +1116,8 @@ function App() {
         setResult({
           kind: 'warning',
           title: '量はぴったり！',
-          detail: `${formatRecipe(activeOrder.recipePieces)} なら+${recipeBonusReward}円。このまま販売しますか？`,
-          primaryLabel: 'このまま販売',
+          detail: `${formatRecipe(activeOrder.recipePieces)} なら+${recipeBonusReward}円。このままわたしますか？`,
+          primaryLabel: 'このままわたす',
           secondaryLabel: '作り直す',
         })
         return
@@ -1240,11 +1240,10 @@ function App() {
         resultHighlights.push('コンボ開始！')
       }
 
-      if (!hasExplainedTrophies && newlyUnlockedTrophies.length > 0) {
+      if (newlyUnlockedTrophies.length > 0) {
         resultHighlights.push(
           `トロフィー ${newlyUnlockedTrophies.length}個獲得！`,
         )
-        setHasExplainedTrophies(true)
       }
 
       if (newlyUnlockedTrophies.length > 0) {
@@ -1284,6 +1283,7 @@ function App() {
           nextStageServedCount,
           stageEarned + earnedMoney,
           Math.max(stageBestCombo, nextCombo),
+          newlyUnlockedTrophies.length,
         )
         return
       }
@@ -1517,7 +1517,7 @@ function App() {
             onDropPiece={handleMovePieceToTrayById}
           />
           <button type="button" data-se="none" className={canServeCurrentTray ? 'button serve-button is-ready' : 'button serve-button'} disabled={selectedPieces.length === 0} onClick={() => handleServe()}>
-            <FuriganaText text="提供する" />
+            <FuriganaText text="わたす" />
           </button>
           <p className="tray-return-help"><FuriganaText text="ピースを押すと、まな板に戻せます。" /></p>
           <div className="workbench-score">
