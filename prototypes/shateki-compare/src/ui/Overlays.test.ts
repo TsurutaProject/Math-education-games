@@ -26,4 +26,12 @@ describe('チュートリアルの別解への誘導', () => {
     const html = renderToStaticMarkup(createElement(ZukanScreen, { goal: 40, total: 2, entries: [...entries, { key: 'second', expression: '20 + 15 + 5' }], latestKey: 'second', latestIsNew: true, guideNext: true, onAnother: () => {}, onNext: () => {} }));
     expect(html).toContain('つぎの問題へ');
   });
+  it('次へ進む案内中は別解への再挑戦を無効にする', () => {
+    for (const total of [2, 3]) {
+      const html = renderToStaticMarkup(createElement(ZukanScreen, { goal: 40, total, entries: [...entries, { key: 'second', expression: '20 + 15 + 5' }], latestKey: 'second', latestIsNew: true, guideNext: true, onAnother: () => {}, onNext: () => {} }));
+      const buttons = html.match(/<button[^>]*>[\s\S]*?<\/button>/g) ?? [];
+      expect(buttons.find(button => /ほかの解き方|もういちど/.test(button))).toContain('disabled=""');
+      expect(buttons.find(button => button.includes('つぎの問題へ'))).not.toContain('disabled');
+    }
+  });
 });

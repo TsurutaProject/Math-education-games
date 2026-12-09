@@ -164,7 +164,7 @@ export function App() {
       <div className="festival-awning" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div>
       <header className="topbar">
         {/* タイトルを押すとプラットフォームのホームにもどる（#49）。分ケーキに合わせて確認は出さない。ログは残る */}
-        <a className="title" href={PLATFORM_URL} target="_top" title="ホームにもどる">さんすう射的 {!exhibit && <span className="tag">試作</span>}</a>
+        <a className="title" href={PLATFORM_URL} target="_top" title="ホームにもどる">ピタまと</a>
         {logLevel !== 'ok' && (
           <span
             className="log-alert"

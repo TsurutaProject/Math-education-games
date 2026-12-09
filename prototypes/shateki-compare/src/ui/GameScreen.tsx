@@ -20,7 +20,7 @@ import { CelebrateOverlay, OutOverlay, SolutionCards, ZukanScreen } from './Over
 import { shooterOf, type Settings } from './settings';
 import { sfxClear, sfxOut } from './sound';
 import { Spotlight, TutorialBubble } from './TutorialBubble';
-import { afterRestart, afterShot, afterTutorialClear, coachTargets, TUTORIAL_TARGET, type TutorialStep } from '../logic/tutorial';
+import { afterRestart, afterShot, afterTutorialClear, afterTutorialReading, coachTargets, TUTORIAL_TARGET, type TutorialStep } from '../logic/tutorial';
 import { FIELD_H, FIELD_W } from '../logic/hit';
 
 type Phase = 'playing' | 'celebrate' | 'zukan' | 'out';
@@ -93,7 +93,7 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
   const prize = variant === 'C' ? prizeFor(problem.id) : undefined;
   const PlayField = shooter === 'ring' ? RingField : Field;
   // 手引きで、説明を読んでもらう手順（このあいだは撃てない）。ヒントは自分で選ぶ手順から
-  const tutorialReading = tutorial === 'goal' || tutorial === 'current' || tutorial === 'changed';
+  const tutorialReading = tutorial === 'goal' || tutorial === 'reset' || tutorial === 'hint' || tutorial === 'zukan' || tutorial === 'changed';
   const tutorialGuiding = tutorialReading || tutorial === 'aim';
   // 狙い方の手引き：決めた的を順に撃たせる。coachDone はこの挑戦で手引きどおりに当てた数
   const coachList = pullGuide ? coachTargets(shooter, problem.id) : null;
@@ -168,6 +168,7 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
 
   const startAgain = useCallback(
     (reason: StartReason) => {
+      if (reason === 'another_way' && tutorial === 'next') return;
       clearTimers();
       attemptId.current = randomId();
       attemptStartedAt.current = performance.now();
@@ -177,9 +178,8 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
       setRestartPulse(0);
       setRound((r) => r + 1);
       setCoachDone(0);
-      // 別解への再挑戦では手引きを続け、2つ揃った後だけ終了できる。
-      if (reason === 'another_way' && tutorial === 'next') onTutorial('done');
-      else onTutorial(afterRestart(tutorial));
+      // 別解への再挑戦でも手引きを続ける。
+      onTutorial(afterRestart(tutorial));
       logEvent(
         { playerId, variant, shooter, stage: problem.stage, problemId: problem.id, attemptId: attemptId.current },
         startPayload(reason),
@@ -190,6 +190,7 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
   );
 
   const onRestartButton = () => {
+    if (tutorialGuiding) return;
     log({
       type: 'restart',
       current: game.current,
@@ -334,6 +335,9 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
             active={phase === 'playing' && !tutorialReading}
             hint={hint}
             tutorialTarget={tutorial === 'aim' ? TUTORIAL_TARGET : null}
+            tutorialMessage={tutorial === 'free' && phase === 'playing' ? <TutorialBubble className="tutorial-inline">
+              {entries.length ? <><ruby>別<rt>べつ</rt></ruby>の<ruby>式<rt>しき</rt></ruby>で <b>{problem.goal}</b> にしよう！</> : <>あとは<ruby>自分<rt>じぶん</rt></ruby>で<ruby>選<rt>えら</rt></ruby>んで <b>{problem.goal}</b> にしよう！</>}
+            </TutorialBubble> : undefined}
             coachTarget={coachTarget}
             onShot={onShot}
           />
@@ -341,27 +345,30 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
             {coachDone === 0 ? 'ひかっている まとを ねらおう' : 'こんどは とおくの まとを ねらおう'}
           </TutorialBubble>}
           {/* 1-1 の手引き：画面を暗くして、見てほしいところだけ照らす */}
-          {tutorial === 'goal' && <Spotlight selector=".equation-goal" onOk={() => onTutorial('current')} onSkip={() => onTutorial('done', true)}>
-            <b>めあて</b>　この かずに しよう
+          {tutorial === 'goal' && <Spotlight selector=".festival-equation-area" onOk={() => onTutorial(afterTutorialReading(tutorial))} onSkip={() => onTutorial('done', true)}>
+            めあての <b>{problem.goal}</b> になる<ruby>式<rt>しき</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ろう！
           </Spotlight>}
-          {tutorial === 'current' && <Spotlight selector=".equation-zero" onOk={() => onTutorial('aim')} onSkip={() => onTutorial('done', true)}>
-            <b>いまの かず</b>　0 から スタート
+          {tutorial === 'reset' && <Spotlight selector=".restart" onOk={() => onTutorial(afterTutorialReading(tutorial))} onSkip={() => onTutorial('done', true)}>
+            もういちど！ はじめからチャレンジ
+          </Spotlight>}
+          {tutorial === 'hint' && <Spotlight selector=".hint-btn" onOk={() => onTutorial(afterTutorialReading(tutorial))} onSkip={() => onTutorial('done', true)}>
+            こまったらここ！ ねらうまとが<ruby>光<rt>ひか</rt></ruby>るよ
+          </Spotlight>}
+          {tutorial === 'zukan' && <Spotlight selector=".play-zukan" onOk={() => onTutorial(afterTutorialReading(tutorial))}>
+            <b>ずかん</b>を<ruby>見<rt>み</rt></ruby>て、<ruby>別<rt>べつ</rt></ruby>の<ruby>式<rt>しき</rt></ruby>を<ruby>探<rt>さが</rt></ruby>そう！
           </Spotlight>}
           {tutorial === 'aim' && <Spotlight selector={`[data-target-id="${TUTORIAL_TARGET}"]`} pad={14} round onSkip={() => onTutorial('done', true)}>
-            ここを ねらって、ボタンを はなそう！
+            ここをねらって、ボタンをはなそう！
           </Spotlight>}
-          {tutorial === 'changed' && <Spotlight selector=".festival-equation-area" pad={6} onOk={() => onTutorial('free')} onSkip={() => onTutorial('done', true)}>
+          {tutorial === 'changed' && <Spotlight selector=".festival-equation-area" pad={6} onOk={() => onTutorial(afterTutorialReading(tutorial))} onSkip={() => onTutorial('done', true)}>
             <b>{game.current}</b> に なった！　あと <b>{problem.goal - game.current}</b>
           </Spotlight>}
-          {tutorial === 'free' && phase === 'playing' && <TutorialBubble className="tutorial-bottom" >
-            {entries.length ? <>ちがう 解き方で <b>{problem.goal}</b> に しよう</> : <>あとは じぶんで えらんで <b>{problem.goal}</b> に しよう</>}
-          </TutorialBubble>}
         </div>
         <div className="play-bottom">
           <section className="play-zukan" aria-labelledby="play-zukan-title">
             <div className="play-zukan-head">
-              <h2 id="play-zukan-title">解き方ずかん</h2>
-              <p className="play-zukan-count" aria-live="polite">{total}つ中 <b>{entries.length}つ</b> 見つけた！</p>
+              <h2 id="play-zukan-title"><ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>ずかん</h2>
+              <p className="play-zukan-count" aria-live="polite">{total}つ<ruby>中<rt>ちゅう</rt></ruby> <b>{entries.length}つ</b> <ruby>見<rt>み</rt></ruby>つけた！</p>
             </div>
             <SolutionCards entries={entries} total={total} goal={problem.goal} compact />
           </section>
@@ -381,7 +388,7 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
               <span aria-hidden="true">💡</span>
               <span>ヒント</span>
             </button>
-            <button key={`restart-${restartPulse}`} className={`btn restart ${restartPulse ? 'hint-emphasis' : ''}`} onClick={onRestartButton} aria-label="さいしょから" title="さいしょから">
+            <button key={`restart-${restartPulse}`} className={`btn restart ${restartPulse ? 'hint-emphasis' : ''}`} onClick={onRestartButton} disabled={tutorialGuiding} aria-label="さいしょから" title="さいしょから">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M20 3v6h-6" /><path d="M20 9a8 8 0 1 0 .1 5" />
               </svg>
@@ -413,10 +420,10 @@ export function GameScreen({ problem, variant, mapNo, unit, role, settings, zuka
         />
       )}
       {phase === 'zukan' && tutorial === 'another' && <Spotlight selector=".tutorial-another" >
-        ひとつ 見つけたね！　ほかの 解き方も 見つけよう
+        ほかの<ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>も<ruby>見<rt>み</rt></ruby>つけよう！
       </Spotlight>}
       {phase === 'zukan' && tutorial === 'next'  && <Spotlight selector=".tutorial-pulse" onSkip={() => onTutorial('done', true)}>
-        できたね！　つぎの もんだいへ
+        できたね！ <ruby>次<rt>つぎ</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>へ<ruby>進<rt>すす</rt></ruby>もう
       </Spotlight>}
     </div>
   );

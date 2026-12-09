@@ -5,7 +5,7 @@ import { layoutTargets } from './hit';
 import { ALL_PROBLEMS } from './problems';
 import { aimRing, ringPegs, ringPullFor, traceRing } from './ring';
 import { canReach } from './solver';
-import { afterTutorialClear, afterLeave, afterRestart, afterShot, COACH_PLANS, coachTargets, loadMemory, saveMemory, TUTORIAL_KEY, TUTORIAL_REF, TUTORIAL_TARGET } from './tutorial';
+import { afterTutorialClear, afterTutorialReading, afterLeave, afterRestart, afterShot, COACH_PLANS, coachTargets, loadMemory, saveMemory, TUTORIAL_KEY, TUTORIAL_REF, TUTORIAL_TARGET } from './tutorial';
 
 function memoryStore() {
   const data = new Map<string, string>();
@@ -21,6 +21,16 @@ describe('手引き（#15）', () => {
     expect(problem.targets.find((t) => t.id === TUTORIAL_TARGET)).toMatchObject({ op: '+', value: 20 });
   });
 
+  it('式の説明から射撃へ進み、そのあとにリセット・ヒントを説明する', () => {
+    expect(afterTutorialReading('goal')).toBe('aim');
+    const changed = afterShot('aim', TUTORIAL_TARGET);
+    expect(afterTutorialReading(changed)).toBe('reset');
+    expect(afterTutorialReading('reset')).toBe('hint');
+    expect(afterTutorialReading('hint')).toBe('free');
+    expect(afterTutorialReading(afterRestart('another'))).toBe('free');
+    expect(afterTutorialReading('aim')).toBe('aim');
+  });
+
   it('光らせた的に当てたときだけ、つぎの手順に進む', () => {
     expect(afterShot('aim', TUTORIAL_TARGET)).toBe('changed');
     expect(afterShot('aim', 't1')).toBe('aim');
@@ -32,6 +42,7 @@ describe('手引き（#15）', () => {
     expect(afterRestart('changed')).toBe('aim');
     expect(afterRestart('free')).toBe('free');
     expect(afterRestart('goal')).toBe('goal');
+    expect(afterRestart('zukan')).toBe('zukan');
   });
 
   it('クリアする前に 1-1 から出たらマップからやり直し、クリア後なら終わり', () => {
@@ -103,7 +114,7 @@ describe('2つの別解を見つける手引き', () => {
   it('1つだけ・同じ解き方の再クリアでは次へ進めない', () => {
     expect(afterTutorialClear('free', 1)).toBe('another');
     expect(afterTutorialClear('another', 1)).toBe('another');
-    expect(afterRestart('another')).toBe('free');
+    expect(afterRestart('another')).toBe('zukan');
     expect(afterLeave('another')).toBe('map');
   });
   it('異なる解き方が2つ揃ってから次へ誘導する', () => {
