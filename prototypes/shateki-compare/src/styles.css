@@ -39,7 +39,9 @@
   --op-times: #8a3fd1;
   --good: #2c9a4b;
   --cork: #c98b4a;
-  font-family: 'ShatekiSymbols', 'WafuPop', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'BIZ UDPGothic', 'Meiryo', system-ui, sans-serif;
+  /* 端末に入っているフォント。ゲームのフォントが読めないときと、設定パネル（開発用・スタッフ用）で使う */
+  --font-system: 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'BIZ UDPGothic', 'Meiryo', system-ui, sans-serif;
+  font-family: 'ShatekiSymbols', 'WafuPop', var(--font-system);
   color: var(--ink);
   background: var(--bg);
 }
@@ -737,6 +739,8 @@ a.title:hover {
 .settings {
   max-width: 640px;
   font-size: 15px;
+  /* 開発用・スタッフ用の画面なので、ゲームのフォント（#71）は使わない。中のボタンも font: inherit で同じになる */
+  font-family: var(--font-system);
 }
 .settings-head {
   display: flex;
