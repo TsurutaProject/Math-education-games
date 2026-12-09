@@ -36,7 +36,7 @@ const stepContent: Record<Exclude<GuidedTutorialStep, 'intro' | 'quarter-intro'>
   },
   topping: {
     title: 'トッピングも見よう',
-    text: 'トッピングを切らずにわたせるとボーナスです。',
+    text: 'トッピングを切らずにわたすと、売上に120円プラス！',
   },
   cut: {
     title: 'ケーキを1/4に切ろう',
@@ -251,7 +251,7 @@ export function GuidedTutorial({ step, denominator, onAdvance, onSkip }: GuidedT
       <div className="guided-shade" aria-hidden="true" />
       <aside ref={coachRef} className="guided-coach" style={coachStyle} aria-live="polite">
         <div className="guided-coach__header">
-          <span><FuriganaText text={denominator === 2 ? '半分の練習' : '4分の1の練習'} /><br /><FuriganaText text={`ステップ ${stepNumber}（全部で${practiceSteps.length}）`} /></span>
+          <span><FuriganaText text={denominator === 2 ? '半分の練習' : '4分の1の練習'} /><br /><span>{stepNumber} / {practiceSteps.length}</span></span>
           <button type="button" onClick={onSkip}>スキップ</button>
         </div>
         <strong><FuriganaText text={content.title} /></strong>

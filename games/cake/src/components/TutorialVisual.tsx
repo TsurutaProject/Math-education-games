@@ -15,6 +15,7 @@ export function CutVisual({ smallPiece = false }: { smallPiece?: boolean }) {
           <image href={toolImages.cut} x="113" y="0" width="42" height="42" />
         </g>
         <path d={`M94 24V${end - 6}m-5-7 5 7 5-7`} fill="none" stroke="#a45a25" strokeWidth="3" />
+        {smallPiece && <path d="M176 103H126m7-5 -7 5 7 5" fill="none" stroke="#a45a25" strokeWidth="3" />}
       </svg>
       <figcaption><FuriganaText text={smallPiece ? '1/4：外側 → 中心を2かい' : '半分：上 → 下まで'} /></figcaption>
     </figure>

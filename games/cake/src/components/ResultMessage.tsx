@@ -48,7 +48,7 @@ export function ResultMessage({ result, onDismiss, onConfirm }: ResultMessagePro
           <div className="result-message__bubble">
             <img src={feedbackImages.speechBubble} alt="" aria-hidden="true" />
             <div className="result-message__content">
-              <strong id="result-title"><FuriganaText text={result.title} /></strong>
+              <strong id="result-title">{result.title.endsWith('を解放しました') ? <><span className="unlock-title-line"><FuriganaText text={result.title.slice(0, -7)} /></span><span className="unlock-title-line"><FuriganaText text="を解放しました" /></span></> : <FuriganaText text={result.title} />}</strong>
               <div className="result-message__summary">
                 <span><FuriganaText text={result.detail} /></span>
                 {result.earnedMoney !== undefined || result.combo !== undefined ? (
