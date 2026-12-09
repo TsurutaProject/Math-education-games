@@ -1,7 +1,7 @@
 import { Artwork } from './Artwork';
 import { coachPull, PullCoach, TutorialGlow } from './TutorialBubble';
 import { FestivalDecor } from './FestivalDecor';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   assistMultiplier,
   FIELD_H,
@@ -86,6 +86,8 @@ interface Props {
    * 手引きのあいだは的の動きを止める。決めた位置まで引かずに離したら撃たない（弾も減らない）
    */
   coachTarget?: string | null;
+  /** 銃と最下段の棚の間に置く手引き。盤面と同じ座標で拡縮する。 */
+  tutorialMessage?: ReactNode;
   onShot: (info: ShotInfo) => void;
 }
 
@@ -147,7 +149,7 @@ const SLING_WALL_WIDTH = 12;
 const COACH_START = { x: FIELD_W / 2, y: 330 };
 const COACH_PULL = 110;
 
-export function Field({ problem, variant, settings, usedIds, calc, shotsLeft, active, hint, tutorialTarget = null, coachTarget = null, onShot }: Props) {
+export function Field({ problem, variant, settings, usedIds, calc, shotsLeft, active, hint, tutorialTarget = null, coachTarget = null, tutorialMessage, onShot }: Props) {
   const glowing = useHintGlow(hint);
   const svgRef = useRef<SVGSVGElement>(null);
   const riskMode = variant === 'C';
@@ -546,6 +548,8 @@ export function Field({ problem, variant, settings, usedIds, calc, shotsLeft, ac
     if (!isInsideField(point)) return;
     const assist = assistNow();
     const hit = hitTest(point, circlesAt(clockRef.current), assist);
+    // 銃へ変更した1-1も、手引きで光らせた的以外では発射しない。
+    if (tutorialTarget && hit !== tutorialTarget) return;
     fire(point, hit, assist, aim.pointerType);
   };
 
@@ -662,6 +666,9 @@ export function Field({ problem, variant, settings, usedIds, calc, shotsLeft, ac
           </g>
         )}
         {shooter === 'gun' && <GunLayer />}
+        {shooter === 'gun' && tutorialMessage && <foreignObject x={200} y={FIELD_H - 120} width={600} height={64} pointerEvents="none">
+          {tutorialMessage}
+        </foreignObject>}
         {shooter !== 'tap' && <AmmoLayer x={MUZZLE.x} y={MUZZLE.y - 5} shots={problem.shots} shotsLeft={shotsLeft} kind={slingMode ? 'ball' : 'cork'} />}
         {slingMode && (
           <SlingLayer

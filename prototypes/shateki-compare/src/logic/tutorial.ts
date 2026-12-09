@@ -1,12 +1,12 @@
 import type { NodeRef } from './course';
 
 /**
- * はじめの手引き（#15）の手順。マップで 1-1 を撃つところから、1-1 をクリアして「つぎの問題へ」を押すまで。
- * map：マップで 1-1 だけ照らす。goal：式の「＝ 40」（めあて）を照らす。current：式の先頭の 0（いまの数）を照らす。
+ * はじめの手引き（#15）の手順。マップで 1-1 を撃つところから、1-1で異なる2つの解き方を見つけ、「つぎの問題へ」を押すまで。
+ * map：マップで 1-1 だけ照らす。goal：式全体の説明。reset・hint：リセットとヒントの説明。
  * aim：照らした的を1つだけ撃たせる。
- * changed：数が変わったことを見せる。free：残りは自分で選ぶ。next：クリア後に「つぎの問題へ」を光らせる。done：終わり
+ * changed：数が変わったことを見せる。free：自分で選ぶ。another：もう1つ別の解き方へ誘導。zukan：再挑戦時に図鑑を説明。next：異なる2つが揃った後に「つぎの問題へ」を光らせる。done：終わり
  */
-export type TutorialStep = 'map' | 'goal' | 'current' | 'aim' | 'changed' | 'free' | 'next' | 'done';
+export type TutorialStep = 'map' | 'goal' | 'reset' | 'hint' | 'aim' | 'changed' | 'free' | 'another' | 'zukan' | 'next' | 'done';
 
 /** 手引きをする問題（1-1） */
 export const TUTORIAL_REF: NodeRef = { stage: 1, index: 0 };
@@ -14,7 +14,7 @@ export const TUTORIAL_REF: NodeRef = { stage: 1, index: 0 };
 export const TUTORIAL_TARGET = 't3';
 
 /** 1-1 の中で手引きを出す手順 */
-export const IN_PROBLEM_STEPS: readonly TutorialStep[] = ['goal', 'current', 'aim', 'changed', 'free', 'next'];
+export const IN_PROBLEM_STEPS: readonly TutorialStep[] = ['goal', 'reset', 'hint', 'aim', 'changed', 'free', 'another', 'zukan', 'next'];
 
 /**
  * パチンコ・輪投げの狙い方の手引き（#15）：その射撃タイプを初めて使う問題と、手引きで撃たせる的（順に）。
@@ -37,9 +37,21 @@ export function afterShot(step: TutorialStep, targetId: string | null): Tutorial
   return step === 'aim' && targetId === TUTORIAL_TARGET ? 'changed' : step;
 }
 
+/** 説明の「わかった」で次へ。的を撃ったあとにリセット・ヒントを案内する。 */
+export function afterTutorialReading(step: TutorialStep): TutorialStep {
+  switch (step) {
+    case 'goal': return 'aim';
+    case 'changed': return 'reset';
+    case 'reset': return 'hint';
+    case 'hint':
+    case 'zukan': return 'free';
+    default: return step;
+  }
+}
+
 /** 「さいしょから」で戻る手順。光らせた的を撃つ前後なら、もう一度撃たせる */
 export function afterRestart(step: TutorialStep): TutorialStep {
-  return step === 'changed' ? 'aim' : step;
+  return step === 'changed' ? 'aim' : step === 'another' ? 'zukan' : step;
 }
 
 /**
@@ -86,4 +98,9 @@ export function saveMemory(store: Store | undefined, memory: TutorialMemory): vo
   } catch {
     // 保存できなくても、この起動の間は覚えている
   }
+}
+
+/** 異なる解き方が2つ揃うまでは、もう一度同じ問題へ誘導する。 */
+export function afterTutorialClear(step: TutorialStep, foundCount: number): TutorialStep {
+  return step === 'free' || step === 'another' ? (foundCount >= 2 ? 'next' : 'another') : step;
 }

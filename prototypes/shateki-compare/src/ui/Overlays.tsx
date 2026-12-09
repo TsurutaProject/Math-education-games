@@ -11,7 +11,7 @@ export function OutOverlay({
   goal: number;
   steps: Step[];
   onRetry: () => void;
-  onNext: () => void;
+  onNext?: () => void;
 }) {
   return (
     <div className="overlay">
@@ -26,9 +26,9 @@ export function OutOverlay({
         <button className="btn primary" onClick={onRetry} autoFocus>
           もういちど
         </button>
-        <button className="btn ghost" onClick={onNext}>
+        {onNext && <button className="btn ghost" onClick={onNext}>
           つぎの問題へ
-        </button>
+        </button>}
       </div>
     </div>
   );
@@ -57,6 +57,7 @@ export function ZukanScreen({
   latestIsNew,
   prize,
   guideNext = false,
+  guideAnother = false,
   onAnother,
   onNext,
 }: {
@@ -68,8 +69,9 @@ export function ZukanScreen({
   prize?: string;
   /** はじめの手引き（#15）：「つぎの問題へ」を光らせて、押してもらう */
   guideNext?: boolean;
+  guideAnother?: boolean;
   onAnother: () => void;
-  onNext: () => void;
+  onNext?: () => void;
 }) {
   const all = entries.length >= total;
   return (
@@ -95,15 +97,15 @@ export function ZukanScreen({
 
         <div className="zukan-buttons">
           {!all && (
-            <button className={`btn ${guideNext ? 'ghost' : 'primary'}`} onClick={onAnother} autoFocus={!guideNext}>
-              べつの解き方をさがす
+            <button className={`btn ${guideNext ? 'ghost' : 'primary'} ${guideAnother ? 'tutorial-another tutorial-pulse' : ''}`} onClick={onAnother} disabled={guideNext} autoFocus={!guideNext}>
+              ほかの解き方を見つける
             </button>
           )}
-          <button className={`btn ${all || guideNext ? 'primary' : 'ghost'} ${guideNext ? 'tutorial-pulse' : ''}`} onClick={onNext} autoFocus={guideNext}>
+          {onNext && <button className={`btn ${all || guideNext ? 'primary' : 'ghost'} ${guideNext ? 'tutorial-pulse' : ''}`} onClick={onNext} autoFocus={guideNext}>
             つぎの問題へ
-          </button>
+          </button>}
           {all && (
-            <button className="btn ghost" onClick={onAnother}>
+            <button className="btn ghost" onClick={onAnother} disabled={guideNext}>
               もういちど あそぶ
             </button>
           )}

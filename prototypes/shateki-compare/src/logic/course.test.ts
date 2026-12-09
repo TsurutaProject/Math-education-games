@@ -10,13 +10,13 @@ describe('コースの表（#52）', () => {
     }
   });
 
-  it('はじめの問題はステージ 1・2 が A、ステージ 3 から B。そのあとは C・D・C・E', () => {
+  it('はじめの問題はすべて B。そのあとは C・D・C・E', () => {
     const rows = COURSE.map((s) => s.nodes.map((n) => `${n.variant}${n.role === 'intro' ? '*' : ''}`).join(''));
-    expect(rows).toEqual(['A*A*CDCE', 'A*CDCE', 'B*CDCE']);
+    expect(rows).toEqual(['B*B*CDCE', 'B*CDCE', 'B*CDCE']);
   });
 
-  it('A はゲーム全体で 3 問', () => {
-    expect(allNodes().filter((n) => n.node.variant === 'A')).toHaveLength(3);
+  it('タップ専用の A はコースに含めない', () => {
+    expect(allNodes().filter((n) => n.node.variant === 'A')).toHaveLength(0);
   });
 
   it('射撃タイプ（#46）：A はなし。ほかは必ずある。D・E は輪投げにしない', () => {
@@ -30,8 +30,8 @@ describe('コースの表（#52）', () => {
   it('射撃タイプの並び（#46）：どのステージにも 2 種類以上。輪投げはステージ 2 から', () => {
     const rows = COURSE.map((s) => s.nodes.map((n) => n.shooter ?? '-').join(' '));
     expect(rows).toEqual([
-      '- - gun gun sling sling',
-      '- ring sling gun gun',
+      'gun gun gun gun sling sling',
+      'gun ring sling gun gun',
       'ring sling gun ring sling',
     ]);
     for (const s of COURSE) expect(new Set(s.nodes.flatMap((n) => n.shooter ?? [])).size).toBeGreaterThanOrEqual(2);
@@ -56,7 +56,7 @@ describe('コースの表（#52）', () => {
   });
 
   it('前の形の ?variant= は、その遊び方がコースで最初に出てくる問題にする', () => {
-    expect(firstRefOfVariant('B')).toEqual({ stage: 3, index: 0 });
+    expect(firstRefOfVariant('B')).toEqual({ stage: 1, index: 0 });
     expect(firstRefOfVariant('D')).toEqual({ stage: 1, index: 3 });
   });
 });
