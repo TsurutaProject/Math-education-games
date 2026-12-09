@@ -131,5 +131,6 @@
   box-shadow: inset 0 0 0 3px var(--bubble-paper), inset 0 0 0 4px var(--ink);
 }
 .tutorial-inline .tutorial-text { font-size: clamp(15px, 2vw, 19px); }
-.tutorial-text ruby, .play-zukan ruby { ruby-align: center; }
-.tutorial-text rt, .play-zukan rt { font-size: .55em; font-weight: 600; }
+/* ルビ（#71）：画面の漢字には全部振る（設定パネルは除く。src/ui/ruby.test.ts が確かめる）。手引きだけでなく、どの画面でも同じ見た目 */
+ruby { ruby-align: center; }
+rt { font-size: .55em; font-weight: 600; }
