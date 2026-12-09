@@ -5,7 +5,7 @@ import { layoutTargets } from './hit';
 import { ALL_PROBLEMS } from './problems';
 import { aimRing, ringPegs, ringPullFor, traceRing } from './ring';
 import { canReach } from './solver';
-import { afterLeave, afterRestart, afterShot, COACH_PLANS, coachTargets, loadMemory, saveMemory, TUTORIAL_KEY, TUTORIAL_REF, TUTORIAL_TARGET } from './tutorial';
+import { afterTutorialClear, afterLeave, afterRestart, afterShot, COACH_PLANS, coachTargets, loadMemory, saveMemory, TUTORIAL_KEY, TUTORIAL_REF, TUTORIAL_TARGET } from './tutorial';
 
 function memoryStore() {
   const data = new Map<string, string>();
@@ -13,9 +13,10 @@ function memoryStore() {
 }
 
 describe('手引き（#15）', () => {
-  it('手引きの問題は 1-1（A）で、光らせる的は ＋20', () => {
+  it('手引きの問題は 1-1（B・コルク銃）で、光らせる的は ＋20', () => {
     const node = nodeAt(TUTORIAL_REF)!;
-    expect(node.variant).toBe('A');
+    expect(node.variant).toBe('B');
+    expect(node.shooter).toBe('gun');
     const problem = ALL_PROBLEMS.find((p) => p.id === node.problemId)!;
     expect(problem.targets.find((t) => t.id === TUTORIAL_TARGET)).toMatchObject({ op: '+', value: 20 });
   });
@@ -95,5 +96,18 @@ describe('手引き（#15）', () => {
       expect(traceRing(shot, pegs.map((p) => ({ ...p, available: !used.includes(p.id) }))).hit).toBe(id);
       used.push(id);
     }
+  });
+});
+
+describe('2つの別解を見つける手引き', () => {
+  it('1つだけ・同じ解き方の再クリアでは次へ進めない', () => {
+    expect(afterTutorialClear('free', 1)).toBe('another');
+    expect(afterTutorialClear('another', 1)).toBe('another');
+    expect(afterRestart('another')).toBe('free');
+    expect(afterLeave('another')).toBe('map');
+  });
+  it('異なる解き方が2つ揃ってから次へ誘導する', () => {
+    expect(afterTutorialClear('free', 2)).toBe('next');
+    expect(afterTutorialClear('done', 1)).toBe('done');
   });
 });

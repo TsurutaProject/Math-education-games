@@ -12,9 +12,9 @@ export function setForVariant(variant: Variant): ProblemSet {
  * ゲーム全体のコース（#52）。ステージはマリオのワールドのような単元の区切りで、
  * 1つのステージの中で、問題ごとに遊び方（A〜E）が変わる。
  *
- * - はじめの問題（intro）で単元を伝える。ステージ 1・2 は A（タップ）、ステージ 3 からは B（ねらう）
+ * - はじめの問題（intro）で単元を伝える。すべて B（ねらう）。ステージ1・2の導入問題はコルク銃
  * - そのあとはメイン（main）。C・D・C・E の順に、間に別の遊び方をはさむ（C:D:E = 2:1:1）
- * - A はゲーム全体で 3 問
+ * - タップ専用の問題は置かず、問題の中身・番号は維持する
  *
  * - 射撃タイプも問題ごとに決める（#46）。展示モードでは、この表の射撃タイプだけを使う
  *   （ふだんの画面では、設定・URL で選んだ射撃タイプを使う）
@@ -62,7 +62,7 @@ export const COURSE: CourseStage[] = [
     // ステージ 1 は前からある足し算の問題を使う（前のログと比べられるように、問題 id もそのまま）
     // 射撃タイプは、いちばんわかりやすいコルク銃から始めて、パチンコに進む
     nodes: [
-      intro('A', 'std-1-1'), intro('A', 'std-1-2'),
+      intro('B', 'std-1-1', 'gun'), intro('B', 'std-1-2', 'gun'),
       main('C', 'risk-1-1', 'gun'), main('D', 'lane-1-1', 'gun'), main('C', 'risk-1-2', 'sling'), main('E', 'rise-1-1', 'sling'),
     ],
   },
@@ -71,7 +71,7 @@ export const COURSE: CourseStage[] = [
     unit: 'sub',
     // 輪投げはステージ 2 から
     nodes: [
-      intro('A', 'std-s2-1'),
+      intro('B', 'std-s2-1', 'gun'),
       main('C', 'risk-s2-1', 'ring'), main('D', 'lane-s2-1', 'sling'), main('C', 'risk-s2-2', 'gun'), main('E', 'rise-s2-1', 'gun'),
     ],
   },

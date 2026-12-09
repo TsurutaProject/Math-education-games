@@ -58,3 +58,8 @@
 /* ステージの単元の名前と、問題ごとの射撃タイプの名前（#53） */
 .stage-world-unit { font-size: .8em; color: #f2dcb8; }
 .stage-node-play { fill: #fff7e6; font-size: 18px; font-weight: 700; }
+
+/* 初回のマップ案内中は、明るい的の位置を固定する。 */
+.stage-map-viewport.is-guided .stage-pages,
+.stage-map-viewport.is-guided .stage-map-scroll { overflow: hidden; scroll-behavior: auto; overscroll-behavior: none; }
+.stage-map-viewport.is-guided .stage-map { touch-action: none; }
