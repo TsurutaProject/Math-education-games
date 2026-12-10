@@ -1,10 +1,11 @@
 /* はじめの手引き（#15）：画面を暗くして照らす・吹き出し・光る輪・狙い方の手引き。黄色はヒントの光（.hint-glow）と同じ */
 /*
- * 吹き出し（#71）：クリーム色の地に、こげ茶の線。暗くした画面から浮くように、外にもクリーム色の縁。
- * （内側にもう1本細い線を引いた二重線は、見て余計だったのでやめた）
+ * 吹き出し（#71）：木の看板。明るい木の色に横向きの木目、こげ茶のふち、下に板の厚み（濃い茶色）。
+ * 木目は画像を使わず、線を繰り返す背景で描く。お祭りの屋台の棚（--shelf）と同じ系統の色
  */
 .tutorial-bubble {
-  --bubble-paper: #fdf6e8;
+  --plank-edge: #5a3a1f;
+  --plank-side: #8a5a30;
   position: absolute;
   z-index: 5;
   left: 50%;
@@ -14,24 +15,32 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 24px;
-  border: 4px solid var(--ink);
-  border-radius: 12px;
-  background: var(--bubble-paper);
+  padding: 16px 26px;
+  border: 3px solid var(--plank-edge);
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(180deg,
+      transparent 0 10px, rgb(150 95 40 / 30%) 10px 12px,
+      transparent 12px 22px, rgb(255 255 255 / 40%) 22px 24px,
+      transparent 24px 31px, rgb(150 95 40 / 18%) 31px 33px),
+    linear-gradient(180deg, #f2d6a2, #e6bd7e);
   color: var(--ink);
   box-shadow:
-    0 0 0 3px var(--bubble-paper),
-    0 6px 20px rgb(0 0 0 / 28%);
+    inset 0 2px 0 rgb(255 255 255 / 35%),
+    0 5px 0 var(--plank-side),
+    0 5px 0 3px var(--plank-edge),
+    0 10px 22px rgb(0 0 0 / 35%);
   animation: tutorial-pop .25s ease-out both;
 }
 .tutorial-text { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.45; }
 .tutorial-text b { color: var(--accent); font-size: 1.15em; }
 .tutorial-ok { flex: none; font-size: 18px; }
-/* 「とばす」：吹き出しの右上の角に、こげ茶の札をかぶせる */
+/* 「とばす」：看板の右上の角に、こげ茶の札をかぶせる */
 .tutorial-skip {
-  position: absolute; top: -17px; right: 16px;
-  padding: 3px 14px; border: 0; border-radius: 8px;
-  background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+  position: absolute; top: -18px; right: 18px;
+  padding: 4px 16px; border: 0; border-radius: 10px;
+  background: var(--ink); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 30%);
 }
 .tutorial-skip:hover, .tutorial-skip:focus-visible { background: #4a3a2e; }
 @keyframes tutorial-pop { from { opacity: 0; } to { opacity: 1; } }
@@ -123,9 +132,11 @@
   max-width: 100%;
   box-sizing: border-box;
   margin-inline: auto;
-  padding: 6px 14px;
+  padding: 6px 16px;
   border-width: 2px;
-  box-shadow: none;
+  border-radius: 10px;
+  /* 小さい看板は、板の厚みを薄く。遠くへの影は付けない */
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 3px 0 var(--plank-side), 0 3px 0 2px var(--plank-edge);
 }
 .tutorial-inline .tutorial-text { font-size: clamp(15px, 2vw, 19px); }
 /* ルビ（#71）：画面の漢字には全部振る（設定パネルは除く。src/ui/ruby.test.ts が確かめる）。手引きだけでなく、どの画面でも同じ見た目 */
