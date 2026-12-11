@@ -163,8 +163,8 @@ export function App() {
     <div className={`app game-ui festival ${selectingStage ? 'festival-map' : 'festival-playing'}`} onPointerDownCapture={unlockAudio} onKeyDownCapture={unlockAudio}>
       <div className="festival-awning" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div>
       <header className="topbar">
-        {/* タイトルを押すとプラットフォームのホームにもどる（#49）。分ケーキに合わせて確認は出さない。ログは残る */}
-        <a className="title" href={PLATFORM_URL} target="_top" title="ホームにもどる">さんすう射的 {!exhibit && <span className="tag">試作</span>}</a>
+        {/* 手引き中はタイトルからも移動させない。終わったらホームにもどれる（#49） */}
+        <a className="title" href={settingsLocked ? undefined : PLATFORM_URL} target="_top" aria-disabled={settingsLocked || undefined} tabIndex={settingsLocked ? -1 : undefined} title={settingsLocked ? undefined : 'ホームにもどる'} onClick={(event) => { if (settingsLocked) event.preventDefault(); }}>さんすう射的 {!exhibit && <span className="tag">試作</span>}</a>
         {logLevel !== 'ok' && (
           <span
             className="log-alert"
