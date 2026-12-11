@@ -1,5 +1,6 @@
 import { firstRefOfVariant, mapNo, parseMapNo, type CourseNode, type NodeRef } from '../logic/course';
 import type { Shooter, Variant } from '../logic/types';
+import { outerUrl, outerWindow } from './viewport';
 
 export interface Settings {
   /** B・C の射撃タイプ */
@@ -193,6 +194,8 @@ export function writeUrlParams(ref: NodeRef, shooter: Shooter | null): void {
   if (shooter) url.searchParams.set('shooter', shooter);
   else url.searchParams.delete('shooter');
   history.replaceState(null, '', url);
+  // ゲームは 1280×800 の iframe の中で動く（#71）。読み直したときに同じ問題から始めるよう、外側のページの URL もそろえる
+  outerWindow()?.history.replaceState(null, '', outerUrl(url.href));
 }
 
 export const SHOOTER_LABEL: Record<Shooter, string> = {

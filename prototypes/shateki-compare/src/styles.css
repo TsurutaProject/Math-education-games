@@ -79,6 +79,16 @@ button {
   overflow: hidden;
 }
 
+/* 外側のページ（#71）：1280×800 のゲームを画面のまん中に置く。あまったところは暗い帯（src/ui/GameViewport.tsx） */
+.game-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #241c16;
+}
+
 /* ---------- 上部バー ---------- */
 .topbar {
   display: flex;

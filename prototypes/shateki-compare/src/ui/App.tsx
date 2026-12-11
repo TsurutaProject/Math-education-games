@@ -10,6 +10,7 @@ import { PLATFORM_URL } from './platform';
 import { StageSelect } from './StageSelect';
 import { currentPlayerId, getLogLevel, logSessionEvent, nextPlayer, subscribeLog } from './logStore';
 import { SettingsPanel } from './SettingsPanel';
+import { outerWindow } from './viewport';
 import './WoodPlank.css';
 import { useTutorial } from './useTutorial';
 import { afterLeave, IN_PROBLEM_STEPS, TUTORIAL_REF } from '../logic/tutorial';
@@ -103,8 +104,10 @@ export function App() {
       e.preventDefault();
       if (window.confirm('スタッフ用の設定を開きます。よろしいですか？')) setShowSettings(true);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // ゲームは 1280×800 の iframe の中で動く（#71）。まわりの帯を押したあとでも効くよう、外側のページのキーも聞く
+    const targets = [window, outerWindow()].filter((w): w is Window => !!w);
+    targets.forEach((w) => w.addEventListener('keydown', onKey));
+    return () => targets.forEach((w) => w.removeEventListener('keydown', onKey));
   }, [exhibit, showSettings, settingsLocked]);
 
 
