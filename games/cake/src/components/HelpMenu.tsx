@@ -1,3 +1,4 @@
+import { CutVisual, ComboVisual } from './TutorialVisual'
 import { getResearch } from '../research/recorder'
 import { cakeImages, feedbackImages, toolImages } from '../data/assets'
 import { FuriganaText } from './FuriganaText'
@@ -8,6 +9,10 @@ interface HelpMenuProps {
   openView: HelpView | null
   setOpenView: (view: HelpView | null) => void
   onOpenTutorial: () => void
+}
+
+function HalfCakeVisual() {
+  return <figure className="guide-half-cake"><img src={cakeImages.shortcake} alt="半分のケーキ" /><figcaption>1/2</figcaption></figure>
 }
 
 export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProps) {
@@ -36,34 +41,31 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
             <h2 id="help-title">
               <FuriganaText text={openView === 'guide' ? '操作ガイド' : 'チュートリアル'} />
             </h2>
+
             {openView === 'guide' ? (
               <div className="help-guide">
                 <article className="help-guide__step">
-                  <div className="help-guide__visual help-guide__visual--cut" aria-hidden="true">
-                    <img src={cakeImages.shortcake} alt="" />
-                    <img src={toolImages.cut} alt="" />
-                    <span />
-                  </div>
+                  <CutVisual />
                   <strong>1. <FuriganaText text="切る" /></strong>
-                  <p><FuriganaText text="包丁を選び、点線にそってケーキを切る。小さいピースは外側から中心まで切れば作れます。" /></p>
+                  <p><FuriganaText text="点線をなぞろう。" /></p>
                 </article>
                 <article className="help-guide__step">
                   <div className="help-guide__visual help-guide__visual--move" aria-hidden="true">
                     <img src={toolImages.move} alt="" />
-                    <span>1/2</span>
+                    <HalfCakeVisual />
                     <b>→</b>
                     <div>トレイ</div>
                   </div>
                   <strong>2. <FuriganaText text="運ぶ" /></strong>
-                  <p><FuriganaText text="トングに切りかえて、ピースをトレイへ移す。" /></p>
+                  <p><span className="guide-phrase"><FuriganaText text="トングに切りかえて、" /></span><br /><span className="guide-phrase"><FuriganaText text="ピースをトレーへ移す。" /></span></p>
                 </article>
                 <article className="help-guide__step">
                   <div className="help-guide__visual help-guide__visual--serve" aria-hidden="true">
                     <img src={feedbackImages.happy} alt="" />
-                    <div><span>1/2</span><b><FuriganaText text="販売" /></b></div>
+                    <div><HalfCakeVisual /><b><FuriganaText text="わたす" /></b></div>
                   </div>
-                  <strong>3. <FuriganaText text="提供する" /></strong>
-                  <p><FuriganaText text="合計をたしかめて、お客さんに提供する。" /></p>
+                  <strong>3. <FuriganaText text="わたす" /></strong>
+                  <p><span className="guide-phrase"><FuriganaText text="合計をたしかめて、" /></span><br /><span className="guide-phrase"><FuriganaText text="お客さんにわたす。" /></span></p>
                 </article>
               </div>
             ) : (
@@ -71,29 +73,23 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
                 <button type="button" className="button button--primary" onClick={() => { setOpenView(null); onOpenTutorial() }}>
                   <FuriganaText text="実際に操作して練習する" />
                 </button>
-                <article className="hint-card hint-card--cut">
-                  <div className="hint-card__visual" aria-hidden="true">
-                    <span className="hint-cake-mini">
-                      <i />
-                      <b />
-                    </span>
-                  </div>
-                  <div>
-                    <strong><FuriganaText text="小さいピースの切り方" /></strong>
-                    <p><FuriganaText text="1/4 や 1/6 は、外側から中心まで切れば作れます。ケーキ全部を切らなくてOK。" /></p>
-                  </div>
+                <article className="hint-card">
+                  <strong><FuriganaText text="ケーキの切り方" /></strong>
+                  <div className="tutorial-cut-examples"><CutVisual /><CutVisual smallPiece /></div>
                 </article>
                 <article className="hint-card">
                   <strong><FuriganaText text="組み合わせてもOK" /></strong>
+                  <p>たとえば…</p>
                   <p><FuriganaText text="1/2 は 1/4 + 1/4 でも作れます。" /></p>
                   <p><FuriganaText text="3/4 は 1/2 + 1/4 でも作れます。" /></p>
                 </article>
                 <article className="hint-card">
                   <strong><FuriganaText text="ボーナス" /></strong>
-                  <p><FuriganaText text="トッピングを切らずに出せたらボーナスです。" /></p>
+                  <p><FuriganaText text="トッピングを切らずにわたすと、売上に120円プラス！" /></p>
                 </article>
               </div>
             )}
+            {openView === 'tutorial' && <ComboVisual />}
           </section>
         </div>
       ) : null}

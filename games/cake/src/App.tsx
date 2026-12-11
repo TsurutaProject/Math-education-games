@@ -339,6 +339,7 @@ function App() {
   const [screen, setScreen] = useState<GameScreen>(isAdminMode ? 'stageSelect' : 'title')
   const [helpView, setHelpView] = useState<HelpView | null>(null)
   const [isTrophyListOpen, setIsTrophyListOpen] = useState(false)
+  const [tutorialDenominator, setTutorialDenominator] = useState<2 | 4>(2)
   const [guidedTutorialStep, setGuidedTutorialStep] = useState<GuidedTutorialStep | null>(null)
   const [activeStageIndex, setActiveStageIndex] = useState(0)
   const [stageServedCount, setStageServedCount] = useState(0)
@@ -386,21 +387,22 @@ function App() {
   const bgmAudioRef = useRef<HTMLAudioElement | null>(null)
   const seenStageOrders = useRef<string[]>([])
   const otherBoards = useRef<SavedBoards>({})
-  const [hasExplainedTrophies, setHasExplainedTrophies] = useState(false)
 
   const activeStage = stages[activeStageIndex] ?? stages[0]
   const stageOrders = useMemo(() => getStageOrders(activeStage.id), [activeStage.id])
   const activeCake = getCakeById(activeCakeId)
   const tutorialExampleOrder = guidedTutorialStep === null
     ? undefined
-    : orders.find((order) => order.id === 'half')
+    : orders.find((order) => order.id === (tutorialDenominator === 2 ? 'half' : 'one-quarter'))
   const baseOrder = tutorialExampleOrder ?? stageOrders.find((order) => order.id === activeOrderId) ?? stageOrders[0]
   const activeOrder = useMemo(() => baseOrder.toppingRequest && activeStage.id === 'topping-orders'
     ? { ...baseOrder, toppingRequest: { ...baseOrder.toppingRequest, requireIntact: false } }
     : baseOrder, [baseOrder, activeStage.id])
   const activeToppings = useMemo(
-    () => activeOrder.toppingRequest ? createToppingLayout(activeOrder, toppingLayoutIndex) : getCakeToppings(activeCake, toppingLayoutIndex),
-    [activeOrder, activeCake, toppingLayoutIndex],
+    () => guidedTutorialStep !== null
+      ? activeCake.toppings.map((topping, index) => ({ ...topping, angle: [45, 135, 225][index] ?? 315 }))
+      : activeOrder.toppingRequest ? createToppingLayout(activeOrder, toppingLayoutIndex) : getCakeToppings(activeCake, toppingLayoutIndex),
+    [activeOrder, activeCake, toppingLayoutIndex, guidedTutorialStep],
   )
   const stageAvailableCakeIds = useMemo(() => {
     const stageCakeIds = getStageCakeIds(activeStageIndex, unlockedCakeIds)
@@ -624,6 +626,7 @@ function App() {
     setCutMarkAngles([])
     setCarriedPiece(null)
     setCurrentCutDenominators([])
+    setTutorialDenominator(2)
     setGuidedTutorialStep('intro')
     setResult(idleResult)
   }
@@ -714,7 +717,6 @@ function App() {
     setStageBestCombo(0)
     setCurrentCutDenominators([])
     setTrophyToasts([])
-    setHasExplainedTrophies(false)
     setStageResultSummary(null)
     setGuidedTutorialStep(showTutorial ? 'intro' : null)
     setScreen('playing')
@@ -724,6 +726,7 @@ function App() {
     served: number,
     earned: number,
     stageBestCombo: number,
+    newTrophyCount = 0,
   ): void => {
     if (stageCompletionRef.current) {
       return
@@ -742,6 +745,7 @@ function App() {
       servedCount: served,
       earnedMoney: earned,
       bestCombo: stageBestCombo,
+      newTrophyCount,
       unlockedNextStage,
     })
     setResult(idleResult)
@@ -790,7 +794,14 @@ function App() {
   const advanceGuidedTutorial = (): void => {
     getResearch().event('tutorial_advance', { step: guidedTutorialStep })
     if (guidedTutorialStep === 'intro') {
+      setTutorialDenominator(2)
       setGuidedTutorialStep('order')
+      return
+    }
+
+    if (guidedTutorialStep === 'quarter-intro') {
+      setTutorialDenominator(4)
+      setGuidedTutorialStep('cut')
       return
     }
 
@@ -830,7 +841,7 @@ function App() {
 
     const nextBatch = cutBatch + 1
     const nextBoardPieces = cutCakePieces(boardPieces, cutAngles, activeToppings, nextBatch, activeCake)
-    const hasCutPieces = nextBoardPieces.length > 1
+    const hasTutorialPiece = nextBoardPieces.some(piece => piece.fraction.numerator * tutorialDenominator === piece.fraction.denominator)
     const hasNewCut = nextBoardPieces.length > boardPieces.length ||
       nextBoardPieces.some((piece, index) => piece.pendingCutAngles.length > (boardPieces[index]?.pendingCutAngles.length ?? 0))
     if (hasNewCut) playSound('cut')
@@ -843,7 +854,7 @@ function App() {
     )
     setBoardPieces(nextBoardPieces)
     setResult(idleResult)
-    if (guidedTutorialStep === 'cut' && hasCutPieces) {
+    if (guidedTutorialStep === 'cut' && hasTutorialPiece) {
       setGuidedTutorialStep('move-mode')
     }
   }
@@ -946,7 +957,7 @@ function App() {
       stages[activeStageIndex + 1]?.requiredUnlockedCakeId === cakeId
 
     if (shouldCompleteStageAfterUnlock) {
-      completeStage(stageServedCount, stageEarned, stageBestCombo)
+      completeStage(stageServedCount, stageEarned, stageBestCombo, newlyUnlockedTrophies.length)
       return
     }
 
@@ -954,7 +965,7 @@ function App() {
       kind: 'bonus',
       title: `${cake.name}を解放しました`,
       detail: newlyUnlockedTrophies.length > 0
-          ? 'トロフィーも獲得しました。次から注文に登場します。'
+          ? `トロフィー ${newlyUnlockedTrophies.length}個獲得！次から注文に登場します。`
           : '今のお客さんはそのまま。次から注文に登場します。',
     })
   }
@@ -965,6 +976,8 @@ function App() {
     }
 
     setResult(idleResult)
+
+    if (guidedTutorialStep !== null && (piece.fraction.numerator * tutorialDenominator !== piece.fraction.denominator || selectedPieces.length > 0)) return
 
     if (!boardPieces.some((currentPiece) => currentPiece.id === piece.id)) {
       return
@@ -1116,8 +1129,8 @@ function App() {
         setResult({
           kind: 'warning',
           title: '量はぴったり！',
-          detail: `${formatRecipe(activeOrder.recipePieces)} なら+${recipeBonusReward}円。このまま販売しますか？`,
-          primaryLabel: 'このまま販売',
+          detail: `${formatRecipe(activeOrder.recipePieces)} なら+${recipeBonusReward}円。このままわたしますか？`,
+          primaryLabel: 'このままわたす',
           secondaryLabel: '作り直す',
         })
         return
@@ -1140,7 +1153,11 @@ function App() {
           orders.find(order => order.id === nextOrderId)?.toppingRequest ? Math.floor(Math.random() * 0xffffffff) : getNextToppingLayoutIndex(activeCake.id, currentIndex),
         )
         resetBoardState(activeCake.id)
-        setGuidedTutorialStep('combo')
+        if (tutorialDenominator === 2) {
+          setGuidedTutorialStep('quarter-intro')
+        } else {
+          setGuidedTutorialStep('combo')
+        }
         setResult(idleResult)
         return
       }
@@ -1240,11 +1257,10 @@ function App() {
         resultHighlights.push('コンボ開始！')
       }
 
-      if (!hasExplainedTrophies && newlyUnlockedTrophies.length > 0) {
+      if (newlyUnlockedTrophies.length > 0) {
         resultHighlights.push(
           `トロフィー ${newlyUnlockedTrophies.length}個獲得！`,
         )
-        setHasExplainedTrophies(true)
       }
 
       if (newlyUnlockedTrophies.length > 0) {
@@ -1284,6 +1300,7 @@ function App() {
           nextStageServedCount,
           stageEarned + earnedMoney,
           Math.max(stageBestCombo, nextCombo),
+          newlyUnlockedTrophies.length,
         )
         return
       }
@@ -1440,7 +1457,7 @@ function App() {
     'game-shell',
     screen === 'stageResult' ? 'is-stage-finished' : '',
     carriedPiece === null ? '' : 'is-carrying-piece',
-    guidedTutorialStep === null ? '' : `is-guided guided-step-${guidedTutorialStep}`,
+    guidedTutorialStep === null || result.kind !== 'idle' ? '' : `is-guided guided-step-${guidedTutorialStep}`,
   ].filter(Boolean).join(' ')
 
   return (
@@ -1491,7 +1508,11 @@ function App() {
             isTrayFull={selectedPieces.length >= maxTrayPieces}
             isCarryingPiece={carriedPiece !== null}
             interactionMode={interactionMode}
-            currentCuts={currentCuts}
+            currentCuts={guidedTutorialStep === null ? currentCuts : tutorialDenominator}
+            quarterTutorial={guidedTutorialStep !== null && tutorialDenominator === 4}
+            dimOtherTutorialPieces={guidedTutorialStep === 'move-piece' && tutorialDenominator === 4}
+            tutorialPieceDenominator={guidedTutorialStep !== null ? tutorialDenominator : undefined}
+            tutorialTrayOccupied={guidedTutorialStep !== null && selectedPieces.length > 0}
             showCuttingGuide={guidedTutorialStep !== 'topping'}
             onCutCake={handleCutCake}
             onMovePieceToTray={handleMovePieceToTray}
@@ -1503,7 +1524,13 @@ function App() {
           {screen === 'playing' ? (
             <ResultMessage
               result={result}
-              onDismiss={() => setResult(idleResult)}
+              onDismiss={() => {
+                if (guidedTutorialStep === 'serve' && result.kind === 'try-again') {
+                  selectedPieces.forEach(handleReturnPieceToBoard)
+                  setGuidedTutorialStep('move-piece')
+                }
+                setResult(idleResult)
+              }}
               onConfirm={() => handleServe(true)}
             />
           ) : null}
@@ -1517,7 +1544,7 @@ function App() {
             onDropPiece={handleMovePieceToTrayById}
           />
           <button type="button" data-se="none" className={canServeCurrentTray ? 'button serve-button is-ready' : 'button serve-button'} disabled={selectedPieces.length === 0} onClick={() => handleServe()}>
-            <FuriganaText text="提供する" />
+            <FuriganaText text="わたす" />
           </button>
           <p className="tray-return-help"><FuriganaText text="ピースを押すと、まな板に戻せます。" /></p>
           <div className="workbench-score">
@@ -1590,7 +1617,8 @@ function App() {
       </div>
       {screen === 'playing' ? (
         <GuidedTutorial
-          step={guidedTutorialStep}
+          step={result.kind === 'idle' ? guidedTutorialStep : null}
+          denominator={tutorialDenominator}
           onAdvance={advanceGuidedTutorial}
           onSkip={skipGuidedTutorial}
         />
