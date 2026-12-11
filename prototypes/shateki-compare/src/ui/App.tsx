@@ -181,33 +181,31 @@ export function App() {
   return (
     <div className={`app game-ui festival ${selectingStage ? 'festival-map' : 'festival-playing'}`} onPointerDownCapture={unlockAudio} onKeyDownCapture={unlockAudio}>
       <div className="festival-awning" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div>
-      {selectingStage ? (
-        <header className="topbar">
-          {/* 手引き中はタイトルからも移動させない。終わったらホームにもどれる（#49） */}
-          <a className="title" href={settingsLocked ? undefined : PLATFORM_URL} target="_top" aria-disabled={settingsLocked || undefined} tabIndex={settingsLocked ? -1 : undefined} title={settingsLocked ? undefined : 'ホームにもどる'} onClick={(event) => { if (settingsLocked) event.preventDefault(); }}>ピタまと</a>
-          {logAlert}
-          <div className="where">ステージセレクト</div>
-          {gear}
-        </header>
-      ) : (
-        // ゲーム中のヘッダー（#71）：左に「マップへ」、まん中にステージの木の札。ゲーム名は出さない。
-        // 左右の列を同じ幅にして、左のボタンの幅にかかわらず札を画面のまん中に置く
-        <header className="topbar topbar-play">
-          <div className="topbar-side">
-            <button className="map-back" disabled={settingsLocked} onClick={() => openMap('button')}>
-              <span className="map-back-arrow" aria-hidden="true" />マップへ
+      {/*
+        ヘッダー（#71）：左にもどるボタン、まん中に木の札。マップとゲーム中で同じ形。ゲーム名は出さない。
+        左右の列を同じ幅にして、左のボタンの幅にかかわらず札を画面のまん中に置く
+      */}
+      <header className="topbar topbar-wood">
+        <div className="topbar-side">
+          {selectingStage ? (
+            // マップ：ゲーム一覧（プラットフォームのホーム）へ。手引き中は移動させない（#49・#76）
+            <a className="topbar-back" href={settingsLocked ? undefined : PLATFORM_URL} target="_top" aria-disabled={settingsLocked || undefined} tabIndex={settingsLocked ? -1 : undefined} onClick={(event) => { if (settingsLocked) event.preventDefault(); }}>
+              <span className="topbar-back-arrow" aria-hidden="true" /><span className="topbar-back-label">ゲーム<ruby>一覧<rt>いちらん</rt></ruby>へ</span>
+            </a>
+          ) : (
+            <button className="topbar-back" disabled={settingsLocked} onClick={() => openMap('button')}>
+              <span className="topbar-back-arrow" aria-hidden="true" /><span className="topbar-back-label">マップへ</span>
             </button>
-          </div>
-          <div className="stage-plate wood-plank">
-            <span className="stage-plate-label">ステージ</span>
-            <span className="stage-plate-no">{mapNo(ref)}</span>
-          </div>
-          <div className="topbar-side topbar-side-end">
-            {logAlert}
-            {gear}
-          </div>
-        </header>
-      )}
+          )}
+        </div>
+        <div className="topbar-plate wood-plank">
+          {selectingStage ? 'ステージセレクト' : <span className="topbar-plate-no">{mapNo(ref)}</span>}
+        </div>
+        <div className="topbar-side topbar-side-end">
+          {logAlert}
+          {gear}
+        </div>
+      </header>
       {selectingStage ? <StageSelect current={tutorial.step === 'map' ? TUTORIAL_REF : ref}
         guide={tutorial.step === 'map' ? { ref: TUTORIAL_REF, onSkip: () => tutorial.go('done', true) } : null} zukan={zukan.current} played={played.current} settings={settings} exhibit={exhibit} onMiss={() => { mapMisses.current += 1; }} onSelect={(to) => {
         const picked = nodeAt(to)!;
