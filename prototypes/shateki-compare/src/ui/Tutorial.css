@@ -1,15 +1,6 @@
 /* はじめの手引き（#15）：画面を暗くして照らす・吹き出し・光る輪・狙い方の手引き。黄色はヒントの光（.hint-glow）と同じ */
-/*
- * 吹き出し（#71）：木の看板。上から下へ明るい黄土色→ハニーオレンジ、こげ茶の太いふち、
- * 板の継ぎ目の細い横線（18px おき）、下へ控えめな影。見本の画像を測った寸法・色に合わせている。
- * 画像は使わず、背景の重ね塗りで描く（継ぎ目は位置が決まった線なので、文字の量で高さが変わっても崩れない）
- */
+/* 吹き出し（#71）：見た目は木の板の枠（WoodPlank.css の .wood-plank）。ここでは置き場所と余白だけ決める */
 .tutorial-bubble {
-  --plank-edge: #48311d;
-  --plank-top: #ffd18a;
-  --plank-bottom: #f4b968;
-  --plank-seam: rgb(184 125 53 / 25%);
-  --plank-gap: 18px;
   position: absolute;
   z-index: 5;
   left: 50%;
@@ -20,16 +11,6 @@
   align-items: center;
   gap: 14px;
   padding: 16px 26px;
-  border: 4px solid var(--plank-edge);
-  border-radius: 14px;
-  background:
-    repeating-linear-gradient(180deg,
-      transparent 0 calc(var(--plank-gap) - 1.5px),
-      var(--plank-seam) calc(var(--plank-gap) - 1.5px) var(--plank-gap)),
-    linear-gradient(180deg, var(--plank-top), var(--plank-bottom));
-  background-position: 0 -6px, 0 0;
-  color: var(--ink);
-  box-shadow: 0 4px 0 rgb(30 18 8 / 30%), 0 8px 16px rgb(0 0 0 / 22%);
   animation: tutorial-pop .25s ease-out both;
 }
 .tutorial-text { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.45; }
@@ -133,11 +114,11 @@
   box-sizing: border-box;
   margin-inline: auto;
   padding: 6px 16px;
-  border-width: 3px;
-  border-radius: 10px;
-  /* 小さい看板は継ぎ目の間を詰め、影を短く */
+  /* 小さい看板は、ふちを細く、継ぎ目の間を詰め、影を短く */
+  --plank-border: 3px;
+  --plank-radius: 10px;
   --plank-gap: 12px;
-  box-shadow: 0 3px 0 rgb(30 18 8 / 30%);
+  --plank-shadow: 0 3px 0 rgb(30 18 8 / 30%);
 }
 .tutorial-inline .tutorial-text { font-size: clamp(15px, 2vw, 19px); }
 /* ルビ（#71）：画面の漢字には全部振る（設定パネルは除く。src/ui/ruby.test.ts が確かめる）。手引きだけでなく、どの画面でも同じ見た目 */

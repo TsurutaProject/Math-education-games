@@ -1,0 +1,29 @@
+/*
+ * 木の板の枠（#71）：手引きの吹き出しと、ゲーム中のヘッダーのステージの札で共通に使う見た目。
+ * 上から下へ明るい黄土色→ハニーオレンジ、こげ茶の太いふち、板の継ぎ目の細い横線、下へ控えめな影。
+ * 色・継ぎ目・ふち・角丸・影だけをここで決め、置き場所・余白・大きさは使う側が決める。
+ * 画像は使わず、背景の重ね塗りで描く（継ぎ目は位置が決まった線なので、文字の量で高さが変わっても崩れない）
+ *
+ * 使う側で変えられる値（書かなければ手引きの吹き出しの大きさ）
+ *   --plank-border       ふちの太さ（4px）
+ *   --plank-radius       角丸（14px）
+ *   --plank-gap          継ぎ目の間隔（18px）
+ *   --plank-seam-offset  継ぎ目の線をずらす量（-6px。1本目が上から 10px あたりに来る）
+ *   --plank-shadow       影
+ */
+.wood-plank {
+  --plank-edge: #48311d;
+  --plank-top: #ffd18a;
+  --plank-bottom: #f4b968;
+  --plank-seam: rgb(184 125 53 / 25%);
+  border: var(--plank-border, 4px) solid var(--plank-edge);
+  border-radius: var(--plank-radius, 14px);
+  background:
+    repeating-linear-gradient(180deg,
+      transparent 0 calc(var(--plank-gap, 18px) - 1.5px),
+      var(--plank-seam) calc(var(--plank-gap, 18px) - 1.5px) var(--plank-gap, 18px)),
+    linear-gradient(180deg, var(--plank-top), var(--plank-bottom));
+  background-position: 0 var(--plank-seam-offset, -6px), 0 0;
+  color: var(--ink);
+  box-shadow: var(--plank-shadow, 0 4px 0 rgb(30 18 8 / 30%), 0 8px 16px rgb(0 0 0 / 22%));
+}

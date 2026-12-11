@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import './WoodPlank.css';
 import './Tutorial.css';
 
 /**
@@ -16,7 +17,7 @@ export function TutorialBubble({ children, okLabel = 'わかった', onOk, onSki
   bubbleRef?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div ref={bubbleRef} className={`tutorial-bubble ${className}`} style={style} role="status" aria-live="polite">
+    <div ref={bubbleRef} className={`tutorial-bubble wood-plank ${className}`} style={style} role="status" aria-live="polite">
       <p className="tutorial-text">{children}</p>
       {onOk && <button className="btn primary tutorial-ok" onClick={onOk} autoFocus>{okLabel}</button>}
       {onSkip && <button className="tutorial-skip" onClick={onSkip}>とばす</button>}
