@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `src/data/fonts/wafu-pop/wafu-pop-web.woff2` | 画面の文字（算数の記号以外） | やっちゃん（和風ぽっぷ。Darumadrop One と M PLUS 1p をもとにしたもの） | https://yattyann.booth.pm/ | SIL Open Font License 1.1（使う文字だけを残し woff2 にした。元のフォントと Readme.txt を同じフォルダに置く） | 不要（ライセンスを同梱） |
 | `src/data/fonts/keinann-pop-symbols/keinann-pop-symbols.woff2` | 算数の記号（+ = × ÷ −） | やっちゃん（けいなんポップ。ケーキのゲームと同じ） | https://yattyann.booth.pm/ | SIL Open Font License 1.1（記号の5文字だけを残し woff2 にした。元のフォントは games/cake、Readme.pdf を同じフォルダに置く） | 不要（ライセンスを同梱） |
+| `public/bgm/game.m4a` | BGM（どの画面でも流すループ曲） | 確認待ち（元のファイル名は `pitamato.wav`） | 確認待ち | 確認待ち（元の WAV 113.5秒・48kHz を AAC 128kbps の m4a にした。曲の中身は変えていない） | 確認待ち |
 
 ## 射的の画像素材
 
