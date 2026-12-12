@@ -70,7 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tutorial: true,
   showExpression: true,
   sound: true,
-  bgm: false,
+  bgm: true,
   bgmVolume: 0.25,
 };
 
