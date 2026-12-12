@@ -10,6 +10,8 @@ import { PLATFORM_URL } from './platform';
 import { StageSelect } from './StageSelect';
 import { currentPlayerId, getLogLevel, logSessionEvent, nextPlayer, subscribeLog } from './logStore';
 import { SettingsPanel } from './SettingsPanel';
+import { outerWindow } from './viewport';
+import './WoodPlank.css';
 import { useTutorial } from './useTutorial';
 import { afterLeave, IN_PROBLEM_STEPS, TUTORIAL_REF } from '../logic/tutorial';
 import {
@@ -102,8 +104,10 @@ export function App() {
       e.preventDefault();
       if (window.confirm('スタッフ用の設定を開きます。よろしいですか？')) setShowSettings(true);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // ゲームは 1280×800 の iframe の中で動く（#71）。まわりの帯を押したあとでも効くよう、外側のページのキーも聞く
+    const targets = [window, outerWindow()].filter((w): w is Window => !!w);
+    targets.forEach((w) => w.addEventListener('keydown', onKey));
+    return () => targets.forEach((w) => w.removeEventListener('keydown', onKey));
   }, [exhibit, showSettings, settingsLocked]);
 
 
@@ -159,27 +163,48 @@ export function App() {
     restartWith('next');
   };
 
+  // スタッフ向け：ログの保存の印と、開発用の設定の歯車（展示モードでは出さない）
+  const logAlert = logLevel !== 'ok' && (
+    <span
+      className="log-alert"
+      title={logLevel === 'failed' ? 'ログを保存できていません。今すぐダウンロードしてください' : 'ログの保存がいっぱいに近づいています'}
+    >
+      ● ログ
+    </span>
+  );
+  const gear = !exhibit && (
+    <button className="gear" disabled={settingsLocked} onClick={() => { if (!settingsLocked) setShowSettings(true); }} aria-label="設定">
+      ⚙️
+    </button>
+  );
+
   return (
     <div className={`app game-ui festival ${selectingStage ? 'festival-map' : 'festival-playing'}`} onPointerDownCapture={unlockAudio} onKeyDownCapture={unlockAudio}>
       <div className="festival-awning" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <span key={i} />)}</div>
-      <header className="topbar">
-        {/* 手引き中はタイトルからも移動させない。終わったらホームにもどれる（#49） */}
-        <a className="title" href={settingsLocked ? undefined : PLATFORM_URL} target="_top" aria-disabled={settingsLocked || undefined} tabIndex={settingsLocked ? -1 : undefined} title={settingsLocked ? undefined : 'ホームにもどる'} onClick={(event) => { if (settingsLocked) event.preventDefault(); }}>さんすう射的 {!exhibit && <span className="tag">試作</span>}</a>
-        {logLevel !== 'ok' && (
-          <span
-            className="log-alert"
-            title={logLevel === 'failed' ? 'ログを保存できていません。今すぐダウンロードしてください' : 'ログの保存がいっぱいに近づいています'}
-          >
-            ● ログ
-          </span>
-        )}
-        <div className="where">
-          {selectingStage ? 'ステージセレクト' : `ステージ ${mapNo(ref)}`}
+      {/*
+        ヘッダー（#71）：左にもどるボタン、まん中に木の札。マップとゲーム中で同じ形。ゲーム名は出さない。
+        左右の列を同じ幅にして、左のボタンの幅にかかわらず札を画面のまん中に置く
+      */}
+      <header className="topbar topbar-wood">
+        <div className="topbar-side">
+          {selectingStage ? (
+            // マップ：ゲーム一覧（プラットフォームのホーム）へ。手引き中は移動させない（#49・#76）
+            <a className="topbar-back" href={settingsLocked ? undefined : PLATFORM_URL} target="_top" aria-disabled={settingsLocked || undefined} tabIndex={settingsLocked ? -1 : undefined} onClick={(event) => { if (settingsLocked) event.preventDefault(); }}>
+              <span className="topbar-back-arrow" aria-hidden="true" /><span className="topbar-back-label">ゲーム<ruby>一覧<rt>いちらん</rt></ruby>へ</span>
+            </a>
+          ) : (
+            <button className="topbar-back" disabled={settingsLocked} onClick={() => openMap('button')}>
+              <span className="topbar-back-arrow" aria-hidden="true" /><span className="topbar-back-label">マップへ</span>
+            </button>
+          )}
         </div>
-        {!selectingStage && <button className="btn small" disabled={settingsLocked} onClick={() => openMap('button')}>マップへ</button>}
-        {!exhibit && <button className="gear" disabled={settingsLocked} onClick={() => { if (!settingsLocked) setShowSettings(true); }} aria-label="設定">
-          ⚙️
-        </button>}
+        <div className="topbar-plate wood-plank">
+          {selectingStage ? 'ステージセレクト' : <span className="topbar-plate-no">{mapNo(ref)}</span>}
+        </div>
+        <div className="topbar-side topbar-side-end">
+          {logAlert}
+          {gear}
+        </div>
       </header>
       {selectingStage ? <StageSelect current={tutorial.step === 'map' ? TUTORIAL_REF : ref}
         guide={tutorial.step === 'map' ? { ref: TUTORIAL_REF, onSkip: () => tutorial.go('done', true) } : null} zukan={zukan.current} played={played.current} settings={settings} exhibit={exhibit} onMiss={() => { mapMisses.current += 1; }} onSelect={(to) => {

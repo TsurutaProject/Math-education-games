@@ -5,7 +5,8 @@ import { COURSE, mapNo, UNIT_LABEL, type CourseNode, type CourseStage, type Node
 import { nodeStatus, type NodeStatus } from '../logic/progress';
 import type { Zukan } from '../logic/zukan';
 import { GunLayer, GUN_MUZZLE } from './GunLayer';
-import { playSettings, SHOOTER_LABEL, shooterOf, type Settings } from './settings';
+import type { Shooter } from '../logic/types';
+import { playSettings, shooterOf, type Settings } from './settings';
 import { sfxMiss, sfxShot, unlockAudio } from './sound';
 import { Spotlight, TutorialGlow } from './TutorialBubble';
 
@@ -16,8 +17,15 @@ import { Spotlight, TutorialGlow } from './TutorialBubble';
  */
 export function shooterLabel(node: Pick<CourseNode, 'variant' | 'shooter'>, settings: Settings, exhibit: boolean): string {
   const shooter = shooterOf(node.variant, playSettings(node, settings, exhibit));
-  return shooter === 'tap' ? 'タップ' : SHOOTER_LABEL[shooter];
+  return shooter === 'tap' ? 'タップ' : MAP_SHOOTER_LABEL[shooter];
 }
+
+/** マップの字は SVG なのでルビが振れない。漢字を使わない短い名前にする（#71）。設定パネルは SHOOTER_LABEL（漢字）のまま */
+const MAP_SHOOTER_LABEL: Record<Shooter, string> = {
+  gun: 'コルク',
+  sling: 'パチンコ',
+  ring: 'わなげ',
+};
 
 interface Props {
   /** いま遊んでいる（最後に遊んだ）問題 */
@@ -42,7 +50,7 @@ interface Props {
 /** 問題の丸の上に出す進み具合（#44）。まだ遊んでいない問題には何も出さない */
 const STATUS_TEXT: Record<NodeStatus, string> = {
   none: '',
-  tried: '挑戦済み',
+  tried: 'プレイずみ', // SVG なのでルビが振れない。漢字を使わない（#71）
   cleared: 'クリア',
   complete: '★ クリア',
 };
@@ -217,7 +225,7 @@ export function StageSelect(props: Props) {
   return (
     <main className="stage-select">
       <div className="stage-select-heading">
-        <div><h1>ステージを えらぼう</h1><p>左右に スクロールして 移動。まとを ねらって はなそう！</p></div>
+        <div><h1>ステージを えらぼう</h1><p><ruby>左右<rt>さゆう</rt></ruby>に スクロールして <ruby>移動<rt>いどう</rt></ruby>。まとを ねらって はなそう！</p></div>
 
       </div>
       <div className={`stage-map-viewport ${shot ? 'is-shooting' : ''} ${props.guide ? 'is-guided' : ''}`}>

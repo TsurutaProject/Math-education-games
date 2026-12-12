@@ -27,7 +27,7 @@ export function OutOverlay({
           もういちど
         </button>
         {onNext && <button className="btn ghost" onClick={onNext}>
-          つぎの問題へ
+          つぎの<ruby>問題<rt>もんだい</rt></ruby>へ
         </button>}
       </div>
     </div>
@@ -80,32 +80,32 @@ export function ZukanScreen({
         <div className="zukan-head">
           {prize && <span className="zukan-prize">{prize}</span>}
           <div>
-            <div className="zukan-title">解き方ずかん</div>
+            <div className="zukan-title"><ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>ずかん</div>
             <div className="zukan-count">
-              {total}つ中 <b>{entries.length}つ</b> 見つけた！
+              {total}つ<ruby>中<rt>ちゅう</rt></ruby> <b>{entries.length}つ</b> <ruby>見<rt>み</rt></ruby>つけた！
             </div>
           </div>
         </div>
         <div className="sub-msg">
           {all
-            ? 'ぜんぶ見つけたね！すごい！'
+            ? <>ぜんぶ<ruby>見<rt>み</rt></ruby>つけたね！すごい！</>
             : latestIsNew
-              ? 'あたらしい 解き方を 見つけた！'
-              : 'この 解き方は もう 見つけているよ。ほかにもあるかな？'}
+              ? <>あたらしい <ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>を <ruby>見<rt>み</rt></ruby>つけた！</>
+              : <>この <ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>は もう <ruby>見<rt>み</rt></ruby>つけているよ。ほかにもあるかな？</>}
         </div>
         <SolutionCards entries={entries} total={total} goal={goal} latestKey={latestKey} latestIsNew={latestIsNew} />
 
         <div className="zukan-buttons">
           {!all && (
-            <button className={`btn ${guideNext ? 'ghost' : 'primary'} ${guideAnother ? 'tutorial-another tutorial-pulse' : ''}`} onClick={onAnother} autoFocus={!guideNext}>
-              ほかの解き方を見つける
+            <button className={`btn ${guideNext ? 'ghost' : 'primary'} ${guideAnother ? 'tutorial-another tutorial-pulse' : ''}`} onClick={onAnother} disabled={guideNext} autoFocus={!guideNext}>
+              ほかの<ruby>解<rt>と</rt></ruby>き<ruby>方<rt>かた</rt></ruby>を<ruby>見<rt>み</rt></ruby>つける
             </button>
           )}
           {onNext && <button className={`btn ${all || guideNext ? 'primary' : 'ghost'} ${guideNext ? 'tutorial-pulse' : ''}`} onClick={onNext} autoFocus={guideNext}>
-            つぎの問題へ
+            つぎの<ruby>問題<rt>もんだい</rt></ruby>へ
           </button>}
           {all && (
-            <button className="btn ghost" onClick={onAnother}>
+            <button className="btn ghost" onClick={onAnother} disabled={guideNext}>
               もういちど あそぶ
             </button>
           )}

@@ -21,11 +21,45 @@
 .festival-awning span { flex: 1 0 48px; height: 25px; border-radius: 0 0 50% 50%; background: #c74a3a; }
 .festival-awning span:nth-child(even) { background: #fff5e4; }
 .festival .topbar { height: 46px; flex: 0 0 46px; flex-wrap: nowrap; padding: 6px 24px; background: #895832; color: #fff7e6; border-bottom: 4px solid #714525; gap: 16px; }
-.festival .topbar .title { font-size: 16px; }
-.festival .topbar .tag { border-color: #bd9067; color: #fff7e6; }
-.festival .where { display: block; color: #fff7e6; font-size: 16px; font-weight: 800; }
 .festival .gear { font-size: 21px; border-radius: 50%; background: #744525; width: 36px; height: 36px; padding: 0; color: #fff7e6; }
-.festival .topbar .btn { background: transparent; border-color: #edceab; color: #fff7e6; }
+/*
+ * ヘッダー（#71）：左にもどるボタン（マップでは「ゲーム一覧へ」、ゲーム中は「マップへ」）、まん中に木の札（.wood-plank）。
+ * 左右の列を同じ幅（1fr）にして、札を画面のまん中に置く。高さは今までどおり 46px（下の線 4px を含む）。
+ * ボタンを子どもが押しやすい高さ（40px）にするため、上下の余白だけ詰める
+ */
+.festival .topbar.topbar-wood { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-block: 1px; }
+.topbar-side { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-side-end { justify-content: flex-end; }
+.topbar-side-end .log-alert { margin-left: 0; }
+/* もどるボタン：クリーム色の板。下のふちを太くして、押せる厚みに見せる（厚みもボタンの中なので、押せる高さは 40px） */
+.topbar-back {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 18px 0 16px;
+  border: 3px solid #48311d; border-bottom-width: 6px; border-radius: 10px;
+  background: #fff8ec; color: var(--ink); text-decoration: none;
+  font-size: 17px; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.topbar-back:hover:not(:disabled, [aria-disabled]), .topbar-back:focus-visible { background: #fff; }
+.topbar-back:active:not(:disabled, [aria-disabled]) { transform: translateY(2px); border-bottom-width: 4px; height: 38px; }
+/* 手引きの途中は押せない（「マップへ」は disabled のボタン、「ゲーム一覧へ」は aria-disabled のリンク） */
+.topbar-back:disabled, .topbar-back[aria-disabled] { opacity: .5; cursor: default; }
+/* ルビ（「一覧」）の分だけ上へずらし、ルビの下の文字をボタンの高さのまん中に置く（矢印と高さをそろえる） */
+.topbar-back-label:has(rt) { margin-top: -.55em; }
+/* 左向きの山形の矢印。文字ではなく線で描く（フォントで形が変わらないように） */
+.topbar-back-arrow { flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 0 0 3.5px 3.5px; border-radius: 1px; transform: translateX(2px) rotate(45deg); }
+/* まん中の札：手引きの吹き出しより小さい木の板。継ぎ目は上下に 1 本ずつ。押すものではないので動きは付けない */
+.topbar-plate {
+  --plank-border: 3px;
+  --plank-radius: 10px;
+  --plank-gap: 18px;
+  --plank-seam-offset: -11.5px;
+  --plank-shadow: 0 3px 0 rgb(30 18 8 / 35%);
+  display: inline-flex; align-items: center; justify-self: center;
+  height: 36px; padding: 0 24px; line-height: 1; white-space: nowrap;
+  font-size: 18px; font-weight: 800;
+}
+/* ゲーム中は「1-1」のような番号だけを大きく */
+.topbar-plate-no { font-size: 25px; font-weight: 900; }
 .festival .play-layout { padding: 0; gap: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
 .festival .play-top { display: block; min-width: 0; padding: 12px 24px; background: #895832; }
 .festival-hud { min-height: 122px; display: flex; align-items: stretch; border: 2px solid #e8d6bd; border-radius: 18px; background: #fffaf1; color: #30251c; overflow: hidden; }
@@ -81,9 +115,6 @@
 }
 @media (max-width: 760px) {
   .festival .topbar { gap: 8px; padding-inline: 10px; }
-  .festival .topbar .title { font-size: 13px; }
-  .festival .where { font-size: 13px; }
-  .festival .topbar .tag { display: none; }
   .festival .play-top { padding: 8px; }
   .festival-hud { min-height: 96px; border-radius: 12px; }
   .festival-equation-area { padding: 8px 12px; }
@@ -100,7 +131,6 @@
 @media (max-width: 600px) {
   .festival .play-bottom { grid-template-columns: minmax(0, 1fr) auto; }
   .festival .play-layout { grid-template-rows: auto 300px auto; }
-  .festival .where { margin-left: auto; }
 }
 
 .festival .sling-ball { fill: #efbb54; stroke: #fff7e6; stroke-width: 2; }
