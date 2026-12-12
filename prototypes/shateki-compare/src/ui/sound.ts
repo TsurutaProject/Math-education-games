@@ -11,7 +11,7 @@ let loading = false;
 const soundNames = ['shot', 'hit', 'hit-heavy', 'miss', 'sling', 'ring', 'thud', 'clear', 'clear-big', 'out', 'rise'];
 
 async function loadAudio(name: string, folder: string) {
-  for (const extension of ['mp3', 'ogg', 'wav']) {
+  for (const extension of ['mp3', 'ogg', 'wav', 'm4a']) {
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}${folder}/${name}.${extension}`);
       if (!response.ok || !ctx) continue;
