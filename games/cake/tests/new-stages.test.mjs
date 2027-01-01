@@ -4,7 +4,7 @@ import { importTs } from './import-ts.mjs'
 const { evaluateOrder } = await importTs(new URL('../src/utils/orderEvaluation.ts', import.meta.url))
 const { orders } = await importTs(new URL('../src/data/orders.ts', import.meta.url))
 const { stages } = await importTs(new URL('../src/data/stages.ts', import.meta.url))
-const { isAdminPath } = await importTs(new URL('../src/admin.ts', import.meta.url))
+const { isAdminMode, switchGameMode } = await importTs(new URL('../src/admin.ts', import.meta.url))
 const piece = (cakeKind, numerator, denominator, toppings = []) => ({ cakeKind, fraction: { numerator, denominator }, toppings })
 const evaluate = (order, pieces) => evaluateOrder(order, pieces, 'shortcake')
 test('2種類は種類ごとの分量で判定し、同じ合計へのすり替えを許さない', () => {
@@ -42,9 +42,21 @@ test('全ステージの注文IDが実在し、追加ステージを含めて一
   assert.equal(new Set(stages.map(s => s.id)).size, stages.length)
   for (const stage of stages) for (const id of stage.orderIds) assert.ok(orders.some(o => o.id === id), id)
 })
-test('adminは末尾の専用パスだけで有効になる', () => {
-  for (const path of ['/admin', '/admin/', '/cake/admin', '/games/cake/admin/']) assert.equal(isAdminPath(path), true)
-  for (const path of ['/', '/cake/', '/administrator', '/admin/cake', '/cake']) assert.equal(isAdminPath(path), false)
+test('管理者切り替えはURLを変更せず、既存の履歴情報を保つ', () => {
+  assert.equal(isAdminMode, false)
+  let reloads = 0
+  globalThis.window = {
+    history: { state: { other: 1 }, replaceState(state, title, url) {
+      assert.equal(url, undefined)
+      this.state = state
+    } },
+    location: { reload() { reloads++ } },
+  }
+  try {
+    switchGameMode()
+    assert.deepEqual(window.history.state, { other: 1, cakeAdmin: true })
+    assert.equal(reloads, 1)
+  } finally { delete globalThis.window }
 })
 
 const { createToppingLayout, drawToppingOrder } = await importTs(new URL('../src/data/toppingChallenge.ts', import.meta.url))

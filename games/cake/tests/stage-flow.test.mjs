@@ -18,7 +18,7 @@ const hooks = {
 }
 globalThis.__cakeTestHooks = hooks
 globalThis.window = {
-  location: { pathname: '/admin' },
+  history: { state: { cakeAdmin: true } },
   localStorage: { getItem() { assert.fail('admin read player data') }, setItem() { assert.fail('admin wrote player data') } },
   setTimeout() {},
 }
@@ -60,6 +60,7 @@ function setup(stage) {
   assert.equal(find('StageSelectScreen').maxUnlockedStage, 7)
   assert.equal(find('LogExport'), undefined)
   act(() => find('StageSelectScreen').onSelectStage(stage))
+  if (find('GuidedTutorial').practice) act(() => find('GuidedTutorial').onSkip())
   assert.equal(find('GuidedTutorial').step, null)
   return { find, act, serve }
 }
@@ -292,4 +293,74 @@ test('チュートリアルでは3/4を運べず1/4だけをわたせる', () =>
  h.act(()=>h.serve().onClick())
  assert.equal(h.find('GuidedTutorial').step,'combo')
  assert.deepEqual(h.find('CakeBoard').toppings.map(t=>t.angle),layout)
+})
+
+for (const [stage, cuts, angles, sizes] of [
+  [2, 3, [0, 120, 240], [3]],
+  [3, 6, [0, 120, 180], [6, 3]],
+  [4, 4, [0, 90, 180, 270], [4, 4, 4]],
+]) {
+  test(`ステージ${stage + 1}の練習で切って運び、わたすと元の注文に戻る`, () => {
+    const h = setup(stage)
+    const original = h.find('OrderBubble').order
+    const guide = () => h.find('GuidedTutorial')
+    const board = () => h.find('CakeBoard')
+    h.act(() => h.find('HelpMenu').onPractice())
+    h.act(() => guide().onAdvance())
+    assert.equal(board().currentCuts, cuts)
+    for (const a of angles) {
+      assert.equal(guide().step, 'cut')
+      h.act(() => board().onCutCake(cuts, [a]))
+    }
+    assert.equal(guide().step, 'move-mode')
+    h.act(() => h.find('GameControls').onChangeInteractionMode('move'))
+    if (stage === 2) {
+      const wrong = board().pieces.find(p => p.startAngle === 0)
+      h.act(() => board().onMovePieceToTray(wrong))
+      assert.equal(guide().step, 'serve')
+      h.act(() => h.find('Tray').onRemovePiece(h.find('Tray').selectedPieces[0]))
+      assert.equal(guide().step, 'move-piece')
+      assert.equal(h.find('Tray').selectedPieces.length, 0)
+      assert.equal(board().pieces.length, 3)
+      h.act(() => board().onMovePieceToTray(wrong))
+      h.act(() => h.serve().onClick())
+      assert.equal(h.find('ResultMessage').result.kind, 'try-again')
+      h.act(() => h.find('ResultMessage').onDismiss())
+      assert.equal(guide().step, 'move-piece')
+      assert.equal(board().pieces.length, 3)
+    }
+    for (const d of sizes) {
+      assert.equal(guide().step, 'move-piece')
+      const piece = board().pieces.find(p => p.fraction.numerator * d === p.fraction.denominator && (stage !== 2 || p.startAngle === 120))
+      assert.ok(piece)
+      h.act(() => board().onMovePieceToTray(piece))
+    }
+    assert.equal(guide().step, 'serve')
+    h.act(() => h.serve().onClick())
+    assert.equal(guide().step, 'practice-complete')
+    h.act(() => guide().onAdvance())
+    assert.equal(guide().step, null)
+    assert.equal(h.find('OrderBubble').order.id, original.id)
+    assert.equal(h.find('Tray').selectedPieces.length, 0)
+  })
+}
+
+test('ステージ3は下の1/3だけを切り出してわたせる', () => {
+  for (const angles of [[120, 240], [240, 120]]) {
+    const h = setup(2)
+    const guide = () => h.find('GuidedTutorial')
+    const board = () => h.find('CakeBoard')
+    h.act(() => h.find('HelpMenu').onPractice())
+    h.act(() => guide().onAdvance())
+    for (const angle of angles) h.act(() => board().onCutCake(3, [angle]))
+    assert.equal(guide().step, 'move-mode')
+    assert.equal(board().pieces.length, 2)
+    h.act(() => h.find('GameControls').onChangeInteractionMode('move'))
+    const slice = board().pieces.find(p => p.startAngle === 120)
+    h.act(() => board().onMovePieceToTray(slice))
+    h.act(() => h.serve().onClick())
+    assert.equal(guide().step, 'practice-complete')
+    h.act(() => guide().onAdvance())
+    assert.equal(guide().step, null)
+  }
 })

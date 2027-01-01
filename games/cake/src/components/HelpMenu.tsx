@@ -8,6 +8,7 @@ export type HelpView = 'guide' | 'tutorial'
 interface HelpMenuProps {
   openView: HelpView | null
   setOpenView: (view: HelpView | null) => void
+  onPractice?: () => void
   onOpenTutorial: () => void
 }
 
@@ -15,7 +16,7 @@ function HalfCakeVisual() {
   return <figure className="guide-half-cake"><img src={cakeImages.shortcake} alt="半分のケーキ" /><figcaption>1/2</figcaption></figure>
 }
 
-export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProps) {
+export function HelpMenu({ openView, setOpenView, onOpenTutorial, onPractice }: HelpMenuProps) {
   return (
     <>
       <section className="help-menu" aria-label="ヘルプ">
@@ -70,8 +71,11 @@ export function HelpMenu({ openView, setOpenView, onOpenTutorial }: HelpMenuProp
               </div>
             ) : (
               <div className="help-dialog__hints">
+                {onPractice && <button type="button" className="button button--primary" onClick={onPractice}>
+                  <FuriganaText text="このステージの練習" />
+                </button>}
                 <button type="button" className="button button--primary" onClick={() => { setOpenView(null); onOpenTutorial() }}>
-                  <FuriganaText text="実際に操作して練習する" />
+                  <FuriganaText text={onPractice ? "きほんの練習" : "実際に操作して練習する"} />
                 </button>
                 <article className="hint-card">
                   <strong><FuriganaText text="ケーキの切り方" /></strong>

@@ -5,6 +5,7 @@ import { FuriganaText } from './FuriganaText'
 export type GuidedTutorialStep =
   | 'intro'
   | 'quarter-intro'
+  | 'practice-complete'
   | 'order'
   | 'topping'
   | 'cut'
@@ -15,6 +16,7 @@ export type GuidedTutorialStep =
   | 'trophy'
 
 interface GuidedTutorialProps {
+  practice?: { order: string; goal: string; move: string; remaining: number }
   denominator: 2 | 4
   step: GuidedTutorialStep | null
   onAdvance: () => void
@@ -29,7 +31,7 @@ interface CoachPosition {
 
 type CoachPlacement = 'above' | 'below' | 'left' | 'right'
 
-const stepContent: Record<Exclude<GuidedTutorialStep, 'intro' | 'quarter-intro'>, { title: string; text: string }> = {
+const stepContent: Record<Exclude<GuidedTutorialStep, 'intro' | 'quarter-intro' | 'practice-complete'>, { title: string; text: string }> = {
   order: {
     title: 'まずは注文を見よう',
     text: '1/4の注文を確認しよう',
@@ -97,12 +99,12 @@ const tutorialSteps: Exclude<GuidedTutorialStep, 'intro'>[] = [
   'trophy',
 ]
 
-export function GuidedTutorial({ step, denominator, onAdvance, onSkip }: GuidedTutorialProps) {
+export function GuidedTutorial({ practice, step, denominator, onAdvance, onSkip }: GuidedTutorialProps) {
   const coachRef = useRef<HTMLElement | null>(null)
   const [coachPosition, setCoachPosition] = useState<CoachPosition | null>(null)
 
   useEffect(() => {
-    if (step === null || (step === 'intro' || step === 'quarter-intro')) {
+    if (step === null || step === 'practice-complete' || (step === 'intro' || step === 'quarter-intro')) {
       return
     }
 
@@ -111,7 +113,7 @@ export function GuidedTutorial({ step, denominator, onAdvance, onSkip }: GuidedT
   }, [step])
 
   useEffect(() => {
-    if (step === null || (step === 'intro' || step === 'quarter-intro')) {
+    if (step === null || step === 'practice-complete' || (step === 'intro' || step === 'quarter-intro')) {
       return
     }
 
@@ -212,6 +214,21 @@ export function GuidedTutorial({ step, denominator, onAdvance, onSkip }: GuidedT
     return null
   }
 
+  if (step === 'practice-complete') {
+    return (
+      <div className="guided-intro" role="dialog" aria-modal="true" aria-labelledby="practice-success">
+        <section className="guided-intro__dialog">
+          <p className="guided-intro__label">チュートリアル</p>
+          <h2 id="practice-success"><FuriganaText text="練習成功！" /></h2>
+          <p><FuriganaText text="本番に挑戦しよう！" /></p>
+          <button type="button" className="button button--primary practice-start" onClick={onAdvance}>
+            <FuriganaText text="本番へ" />
+          </button>
+        </section>
+      </div>
+    )
+  }
+
   if ((step === 'intro' || step === 'quarter-intro')) {
     return (
       <div className="guided-intro" role="dialog" aria-modal="true" aria-labelledby="guided-intro-title">
@@ -236,7 +253,25 @@ export function GuidedTutorial({ step, denominator, onAdvance, onSkip }: GuidedT
 
   const template = stepContent[step]
   const content = { title: template.title.replaceAll('1/4', `1/${denominator}`), text: step === 'cut' && denominator === 2 ? '上から下まで、点線をなぞろう。' : template.text.replaceAll('1/4', `1/${denominator}`) }
-  const practiceSteps = denominator === 2 ? tutorialSteps.slice(0, 6) : tutorialSteps.slice(2)
+  if (practice) {
+    if (step === 'order') content.text = practice.goal
+    if (step === 'cut') {
+      content.title = '点線をなぞろう'
+      content.text = practice.order === 'topping-banana-cream'
+        ? 'バナナとクリームが1つずつ入るように切ろう。'
+        : practice.order === 'third-sixth-half'
+          ? '1/3 と 1/6 のピースを作ろう。'
+          : '中心をとおって、たてとよこに切ろう。'
+    }
+    if (step === 'move-piece') {
+      content.title = practice.move
+      content.text = `トレーへ、あと${practice.remaining}ピース！`
+    }
+    if (step === 'serve') content.text = practice.order === 'topping-banana-cream'
+      ? 'バナナとクリームが1つずつかな？'
+      : 'ぴったり！「わたす」を押そう。'
+  }
+  const practiceSteps = practice ? tutorialSteps.filter(s => ['order','cut','move-mode','move-piece','serve'].includes(s)) : denominator === 2 ? tutorialSteps.slice(0, 6) : tutorialSteps.slice(2)
   const stepNumber = practiceSteps.indexOf(step) + 1
   const coachStyle = coachPosition === null
     ? undefined
@@ -251,12 +286,12 @@ export function GuidedTutorial({ step, denominator, onAdvance, onSkip }: GuidedT
       <div className="guided-shade" aria-hidden="true" />
       <aside ref={coachRef} className="guided-coach" style={coachStyle} aria-live="polite">
         <div className="guided-coach__header">
-          <span><FuriganaText text={denominator === 2 ? '半分の練習' : '4分の1の練習'} /><br /><span>{stepNumber} / {practiceSteps.length}</span></span>
+          <span><FuriganaText text={practice ? 'ステージの練習' : denominator === 2 ? '半分の練習' : '4分の1の練習'} /><br /><span>{stepNumber} / {practiceSteps.length}</span></span>
           <button type="button" onClick={onSkip}>スキップ</button>
         </div>
         <strong><FuriganaText text={content.title} /></strong>
         <p>{step === 'topping' ? <><span className="guided-topping-line"><FuriganaText text="トッピングを切らずにわたすと、" /></span><span className="guided-topping-line"><FuriganaText text="売上に120円プラス！" /></span></> : <FuriganaText text={content.text} />}</p>
-        {step === 'cut' && <CutVisual smallPiece={denominator === 4} />}
+        {step === 'cut' && !practice && <CutVisual smallPiece={denominator === 4} />}
         {step === 'combo' && <ComboVisual />}
         {step === 'order' || step === 'topping' || step === 'combo' || step === 'trophy' ? (
           <button type="button" className="button button--primary" onClick={onAdvance}>

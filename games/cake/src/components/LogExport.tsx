@@ -1,3 +1,4 @@
+import { switchGameMode } from '../admin'
 import { FuriganaText } from './FuriganaText'
 import { useEffect, useRef, useState } from 'react'
 import { getResearch } from '../research/recorder'
@@ -10,26 +11,6 @@ export function LogExport({ open, onChange }: { open: boolean; onChange: (open: 
     if (open) dialog.current?.showModal()
     else dialog.current?.close()
   }, [open])
-  useEffect(() => {
-    const openSettings = (event: KeyboardEvent) => {
-      if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey
-        || event.code !== 'KeyS' || event.repeat || event.isComposing) return
-      event.preventDefault()
-      setView('settings')
-      setError('')
-      onChange(true)
-    }
-    // The game runs in a same-origin design iframe. Listen on its parent too
-    // so the shortcut works after clicking the surrounding page margin.
-    const targets: Window[] = [window]
-    try {
-      if (window.parent !== window && window.parent.location.origin === window.location.origin) {
-        targets.push(window.parent)
-      }
-    } catch { /* A cross-origin embed cannot expose its parent window. */ }
-    targets.forEach(target => target.addEventListener('keydown', openSettings))
-    return () => targets.forEach(target => target.removeEventListener('keydown', openSettings))
-  }, [onChange])
   const download = () => {
     const recorder = getResearch()
     recorder.event('export', { format: 'json' })
@@ -47,7 +28,7 @@ export function LogExport({ open, onChange }: { open: boolean; onChange: (open: 
   const resetProgress = () => {
     try {
       // Reset only this game's progress and research data.
-      const keys = ['fraction-cake-guided-tutorial-seen-v3', 'cake-game:completed-stages', 'cake-game:stage-serves', 'cake-game:max-unlocked-stage', 'cake-game:stage-order-version', 'cake-game:unlocked-cakes']
+      const keys = ['cake-game:practice-topping-orders', 'cake-game:practice-mixed-recipes', 'cake-game:practice-piece-count-challenge', 'fraction-cake-guided-tutorial-seen-v3', 'cake-game:completed-stages', 'cake-game:stage-serves', 'cake-game:max-unlocked-stage', 'cake-game:stage-order-version', 'cake-game:unlocked-cakes']
       for (const key of keys) window.localStorage.removeItem(key)
       getResearch().resetAll()
       window.location.reload()
@@ -56,10 +37,11 @@ export function LogExport({ open, onChange }: { open: boolean; onChange: (open: 
     }
   }
   return <>
-    <dialog className="research-dialog" ref={dialog} onCancel={() => onChange(false)} aria-labelledby="research-title">
+    <dialog onClose={() => { setView('settings'); setError('') }} className="research-dialog" ref={dialog} onCancel={() => onChange(false)} aria-labelledby="research-title">
       <h2 id="research-title"><FuriganaText text={view === 'settings' ? '設定' : view === 'export' ? 'ログを取得しますか？' : 'キャッシュをクリアしますか？'} /></h2>
       {view === 'settings' ? <>
         <div className="research-settings">
+          <button type="button" onClick={switchGameMode}><FuriganaText text="管理者モードへ" /></button>
           <button type="button" onClick={() => setView('export')}><FuriganaText text="ログ取得" /></button>
           <button type="button" onClick={() => setView('reset')}>キャッシュクリア</button>
         </div>
