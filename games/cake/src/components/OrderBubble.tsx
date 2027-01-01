@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { toppingInstruction } from '../data/toppingText'
 import { pieceSizeInstruction, pieceSizeHint } from '../utils/pieceSizeRule'
 import { getCakeById } from '../data/cakes'
@@ -57,7 +58,14 @@ export function OrderBubble({ order, cake, onHintToggle, emphasizeCakeKind }: Or
                 <span className="order-request-connector">{index === requestItems.length - 1 ? 'ください。' : '、'}</span>
               </span>
             ))}
-            {bonusRequest !== '' && <span className="order-bonus-request"><FuriganaText text={bonusRequest} /></span>}
+            {bonusRequest !== '' && <span className="order-bonus-request">{order.toppingRequest?.requireIntact === false
+              ? bonusRequest.split(/(?<=。)/).map((sentence, index) => (
+                <Fragment key={sentence}>
+                  {index > 0 && <br />}
+                  <FuriganaText text={sentence} />
+                </Fragment>
+              ))
+              : <FuriganaText text={bonusRequest} />}</span>}
           </strong>
         </p>
         <details key={order.id} className="order-bubble__plan" onToggle={event => { onHintToggle(event.currentTarget.open) }}><summary><FuriganaText text="ヒント・最高評価の条件" /></summary>

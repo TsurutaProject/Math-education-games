@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import type { CakeDefinition, CakePieceModel, InteractionMode, Topping } from '../types/game'
 import { toolImages } from '../data/assets'
 import { describeCakeSlice, normalizeAngle, polarToCartesian } from '../utils/cakeGeometry'
@@ -21,6 +21,8 @@ interface CakeBoardProps {
   dimOtherTutorialPieces?: boolean
   tutorialPieceDenominator?: number
   tutorialTrayOccupied?: boolean
+  practiceAngles?: number[]
+  practicePieces?: number[]
   quarterTutorial?: boolean
   showCuttingGuide?: boolean
   onCutCake: (cuts: number, cutAngles: number[]) => void
@@ -45,6 +47,7 @@ const center = 120
 const minimumSwipeLength = 42
 const angleTolerance = 24
 const centerTolerance = 76
+const centerSnapRadius = 24
 const edgeDistance = 44
 
 const getLineAngleDistance = (left: number, right: number): number => {
@@ -57,8 +60,8 @@ const getAngleDistance = (left: number, right: number): number => {
   return Math.min(difference, 360 - difference)
 }
 
-const getSvgPoint = (event: PointerEvent<SVGSVGElement>): BoardPoint => {
-  const bounds = event.currentTarget.getBoundingClientRect()
+const getSvgPoint = (event: PointerEvent, svg: SVGSVGElement): BoardPoint => {
+  const bounds = svg.getBoundingClientRect()
 
   return {
     x: ((event.clientX - bounds.left) / bounds.width) * 240,
@@ -82,6 +85,10 @@ const getMidpointDistanceFromCenter = (start: BoardPoint, end: BoardPoint): numb
 }
 
 const getDistanceFromCenter = (point: BoardPoint): number => Math.hypot(point.x - center, point.y - center)
+
+// Keep the hit area larger than the artwork without resizing the cake.
+const cutRadius = 152
+const inCutArea = (point: BoardPoint) => getDistanceFromCenter(point) <= cutRadius
 
 const getAngleFromCenter = (point: BoardPoint): number =>
   normalizeAngle((Math.atan2(point.x - center, -(point.y - center)) * 180) / Math.PI)
@@ -114,7 +121,9 @@ const isSwipeOnGuide = (cuts: number, start: BoardPoint, end: BoardPoint): boole
     return false
   }
 
-  if (getMidpointDistanceFromCenter(start, end) > centerTolerance) {
+  // A radial cut can start or end near the centre, in either direction.
+  const nearCenter = Math.min(getDistanceFromCenter(start), getDistanceFromCenter(end)) <= centerSnapRadius
+  if (!nearCenter && getMidpointDistanceFromCenter(start, end) > centerTolerance) {
     return false
   }
 
@@ -173,6 +182,7 @@ export function CakeBoard({
   interactionMode,
   currentCuts,
   showCuttingGuide = true,
+  practiceAngles, practicePieces,
   quarterTutorial = false,
   dimOtherTutorialPieces = false,
   tutorialPieceDenominator,
@@ -183,13 +193,53 @@ export function CakeBoard({
 }: CakeBoardProps) {
   const [swipeStart, setSwipeStart] = useState<BoardPoint | null>(null)
   const [swipeEnd, setSwipeEnd] = useState<BoardPoint | null>(null)
+  const cakeSvg = useRef<SVGSVGElement>(null)
+  const cutPointer = useRef<number | null>(null)
+
+  useEffect(() => {
+    const cancel = () => {
+      if (cutPointer.current === null) return
+      cutPointer.current = null
+      setSwipeStart(null)
+      setSwipeEnd(null)
+    }
+    const finish = (event: globalThis.PointerEvent) => {
+      if (event.pointerId === cutPointer.current) cancel()
+    }
+    const checkButtons = (event: globalThis.PointerEvent) => {
+      if (event.buttons === 0) finish(event)
+    }
+    // Bubble after the SVG handler so a normal release can still commit a cut.
+    window.addEventListener('pointerup', finish)
+    window.addEventListener('pointercancel', finish)
+    window.addEventListener('lostpointercapture', finish)
+    window.addEventListener('pointermove', checkButtons, true)
+    window.addEventListener('blur', cancel)
+    document.addEventListener('visibilitychange', cancel)
+    return () => {
+      window.removeEventListener('pointerup', finish)
+      window.removeEventListener('pointercancel', finish)
+      window.removeEventListener('lostpointercapture', finish)
+      window.removeEventListener('pointermove', checkButtons, true)
+      window.removeEventListener('blur', cancel)
+      document.removeEventListener('visibilitychange', cancel)
+      cancel()
+    }
+  }, [interactionMode])
+
   const [cutNotice, setCutNotice] = useState('点線に沿って切ろう。小さいピースは外側から中心まででも切れます。')
   const [toolCursorPosition, setToolCursorPosition] = useState<ToolCursorPosition | null>(null)
   const shouldSuppressNextClick = useRef(false)
+  const matchesPractice = (piece: CakePieceModel) => practicePieces
+    ? practicePieces.some(d => piece.fraction.numerator * d === piece.fraction.denominator)
+    : tutorialPieceDenominator === undefined || piece.fraction.numerator * tutorialPieceDenominator === piece.fraction.denominator
+  const hiddenPracticeAngles = practiceAngles && Array.from({ length: currentCuts }, (_, i) => i * 360 / currentCuts)
+    .filter(a => !practiceAngles.includes(a) || cutMarkAngles.includes(a))
   const pendingCutAngles = getPendingCutAngles(pieces)
 
   const handleSurfacePointerMove = (event: PointerEvent<HTMLDivElement>): void => {
-    if (event.pointerType === 'touch') {
+    if (event.pointerType === 'touch' ||
+      (interactionMode === 'cut' && (!cakeSvg.current || !inCutArea(getSvgPoint(event, cakeSvg.current))))) {
       setToolCursorPosition(null)
       return
     }
@@ -202,12 +252,14 @@ export function CakeBoard({
   }
 
   const handlePointerDown = (event: PointerEvent<SVGSVGElement>): void => {
-    if (interactionMode !== 'cut') {
+    if (interactionMode !== 'cut' || !event.isPrimary || event.button !== 0) {
       return
     }
 
-    const point = getSvgPoint(event)
+    const point = getSvgPoint(event, event.currentTarget)
+    if (!inCutArea(point)) return
     event.currentTarget.setPointerCapture(event.pointerId)
+    cutPointer.current = event.pointerId
     setSwipeStart(point)
     setSwipeEnd(point)
   }
@@ -217,29 +269,22 @@ export function CakeBoard({
       return
     }
 
-    if (swipeStart === null) {
+    if (cutPointer.current !== event.pointerId || swipeStart === null) {
       return
     }
 
-    setSwipeEnd(getSvgPoint(event))
+    setSwipeEnd(getSvgPoint(event, event.currentTarget))
   }
 
   const handlePointerUp = (event: PointerEvent<SVGSVGElement>): void => {
-    if (interactionMode !== 'cut') {
-      setSwipeStart(null)
-      setSwipeEnd(null)
-      return
-    }
-
-    if (swipeStart === null) {
-      return
-    }
-
-    const end = getSvgPoint(event)
-    const swipeLength = getSwipeLength(swipeStart, end)
-
+    if (cutPointer.current !== event.pointerId) return
+    cutPointer.current = null
     setSwipeStart(null)
     setSwipeEnd(null)
+    if (interactionMode !== 'cut' || swipeStart === null) return
+
+    const end = getSvgPoint(event, event.currentTarget)
+    const swipeLength = getSwipeLength(swipeStart, end)
 
     if (swipeLength < minimumSwipeLength) {
       return
@@ -252,6 +297,10 @@ export function CakeBoard({
 
     if (isSwipeOnGuide(currentCuts, swipeStart, end)) {
       const swipeAngles = getCutAnglesFromSwipe(currentCuts, swipeStart, end)
+      if (practiceAngles && swipeAngles.some(a => !practiceAngles.includes(normalizeAngle(a)))) {
+        setCutNotice('点線に沿って、外側から中心まで切ろう。')
+        return
+      }
       if (quarterTutorial && (swipeAngles.length !== 1 || ![0, 90].includes(normalizeAngle(swipeAngles[0])))) {
         setCutNotice('外側から中心まで切ろう。')
         return
@@ -285,13 +334,15 @@ export function CakeBoard({
   return (
     <section className="cake-board" aria-label="ケーキを切る場所">
       <div
-        className="cake-board__surface has-tool-cursor"
+        className={toolCursorPosition ? 'cake-board__surface has-tool-cursor' : 'cake-board__surface'}
         onPointerMove={handleSurfacePointerMove}
         onPointerLeave={() => setToolCursorPosition(null)}
       >
         <svg
+          ref={cakeSvg}
           viewBox="0 0 240 240"
           className="cake-svg"
+          style={{ overflow: interactionMode === 'cut' ? 'visible' : undefined }}
           role="img"
           aria-label="丸いケーキ"
           onPointerDown={handlePointerDown}
@@ -309,13 +360,16 @@ export function CakeBoard({
               <image href={cake.imageUrl} x="0" y="0" width="240" height="240" />
             </pattern>
           </defs>
+          {interactionMode === 'cut' && (
+            <circle cx={center} cy={center} r={cutRadius} fill="transparent" aria-hidden="true" />
+          )}
           {pieces.map((piece) => (
             <CakePiece
               key={piece.id}
               piece={piece}
               imageFill={`url(#cake-image-${cake.id})`}
               isTrayFull={isTrayFull}
-              canMove={interactionMode === 'move' && !tutorialTrayOccupied && (tutorialPieceDenominator === undefined || piece.fraction.numerator * tutorialPieceDenominator === piece.fraction.denominator)}
+              canMove={interactionMode === 'move' && !tutorialTrayOccupied && matchesPractice(piece)}
               onMoveToTray={onMovePieceToTray}
               onCarryPieceChange={onCarryPieceChange}
             />
@@ -368,10 +422,10 @@ export function CakeBoard({
             )
           })}
           {interactionMode === 'cut' && showCuttingGuide ? (
-            <CuttingGuide cuts={currentCuts} color={cake.guideColor} hiddenAngles={quarterTutorial ? [...pendingCutAngles, ...cutMarkAngles, 180, 270] : pendingCutAngles} />
+            <CuttingGuide cuts={currentCuts} color={cake.guideColor} hiddenAngles={hiddenPracticeAngles ?? (quarterTutorial ? [...pendingCutAngles, ...cutMarkAngles, 180, 270] : pendingCutAngles)} />
           ) : null}
           <CakePieceLabels pieces={pieces} />
-{dimOtherTutorialPieces && tutorialPieceDenominator !== undefined && pieces.filter(piece => piece.fraction.numerator * tutorialPieceDenominator !== piece.fraction.denominator).map(piece => {
+{dimOtherTutorialPieces && pieces.filter(piece => !matchesPractice(piece)).map(piece => {
 const middle = ((piece.startAngle + piece.endAngle) / 2 - 90) * Math.PI / 180
 return <path key={"dim-" + piece.id} d={describeCakeSlice(120,120,108,piece.startAngle,piece.endAngle)} transform={"translate(" + (4*Math.cos(middle)) + " " + (4*Math.sin(middle)) + ")"} fill="rgba(45,36,32,0.48)" pointerEvents="none" aria-hidden="true" />
 })}
@@ -381,6 +435,7 @@ return <path key={"dim-" + piece.id} d={describeCakeSlice(120,120,108,piece.star
               y1={swipeStart.y}
               x2={swipeEnd.x}
               y2={swipeEnd.y}
+              style={{ clipPath: `circle(${cutRadius}px at ${center}px ${center}px) view-box` }}
               className="cut-swipe"
             />
           ) : null}
